@@ -1,4 +1,5 @@
 import type {
+  AppNotification,
   ClassProgress,
   CloReport,
   Course,
@@ -40,6 +41,13 @@ export interface MathDxApi {
   signIn(role: Role): Promise<Session>
   /** POST /session/logout */
   signOut(): Promise<void>
+
+  /* ---------- Notifications (both roles) ---------- */
+
+  /** GET /me/notifications, newest first. */
+  listNotifications(): Promise<AppNotification[]>
+  /** POST /me/notifications/read with the ids to mark read; all of them when ids is omitted. */
+  markNotificationsRead(ids?: string[]): Promise<AppNotification[]>
 
   /* ---------- Student ---------- */
 

@@ -156,3 +156,34 @@ describe('mock API: instructor', () => {
     expect((await api.listCourses()).find((c) => c.id === 'm4')?.mapStatus).toBe('Approved')
   })
 })
+
+describe('mock API: notifications', () => {
+  it('needs a signed-in user', async () => {
+    await expect(api.listNotifications()).rejects.toThrow(/Sign in/)
+  })
+
+  it('marks one or all notifications read', async () => {
+    await api.signIn('student')
+    const list = await api.listNotifications()
+    const unread = list.filter((n) => !n.read)
+    expect(unread.length).toBeGreaterThan(1)
+    let after = await api.markNotificationsRead([unread[0].id])
+    expect(after.filter((n) => !n.read)).toHaveLength(unread.length - 1)
+    after = await api.markNotificationsRead()
+    expect(after.every((n) => n.read)).toBe(true)
+  })
+
+  it('keeps the review count in step with the queue and tells the instructor about disputes', async () => {
+    await api.signIn('instructor')
+    const count = (await api.getReviewQueue('m2')).items.length
+    expect((await api.listNotifications())[0].title).toBe(`${count} diagnoses waiting for your review`)
+
+    await api.signIn('student')
+    await api.disputeReport('rep-p4', '')
+    await api.signIn('instructor')
+    const [latest] = await api.listNotifications()
+    expect(latest.kind).toBe('dispute')
+    expect(latest.title).toMatch(/^STU-.* disputed a diagnosis$/)
+    expect(latest.target).toEqual({ name: 'review', courseId: 'm2' })
+  })
+})

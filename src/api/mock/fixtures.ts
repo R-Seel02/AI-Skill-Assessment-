@@ -5,6 +5,7 @@
  * Ported from the MathDx UI Prototype v3 (Figma Make, Nov 11, 2026).
  */
 import type {
+  AppNotification,
   Assignment,
   Clo,
   Course,
@@ -267,3 +268,18 @@ export function guessCategory(name: string): DocumentCategory {
   if (/problem|quiz|exam|homework|hw|assignment/.test(n)) return 'assignments'
   return 'other'
 }
+
+/* ---------------- Notifications ---------------- */
+
+export const studentNotifications: AppNotification[] = [
+  { id: 'n-s1', kind: 'feedback', title: 'Your feedback is ready', body: 'Problem Set 4 · Problem 4: 3 of 5 steps valid. See where your work first went off track.', when: '12 min ago', read: false, target: { name: 'report', reportId: 'rep-p4' } },
+  { id: 'n-s2', kind: 'due', title: 'Problem Set 4 is due tomorrow', body: '1 problem left. Due tomorrow at 11:59 PM.', when: '2 hr ago', read: false, target: { name: 'upload', assignmentId: 'ps4', problemId: 'p4' } },
+  { id: 'n-s3', kind: 'review', title: 'Quiz 2 Prep is with your instructor', body: 'MathDx was not sure about one step, so your instructor will check it before it counts toward your progress.', when: 'Yesterday', read: true, target: { name: 'student-dashboard' } },
+]
+
+export const instructorNotifications: AppNotification[] = [
+  { id: 'n-i1', kind: 'review', title: '3 diagnoses waiting for your review', body: 'MATH 1101 · Sec 02. The oldest has waited 1 hr. They do not count toward mastery until you review them.', when: '41 min ago', read: false, target: { name: 'review', courseId: 'm2' } },
+  { id: 'n-i2', kind: 'setup', title: 'Finish the Course Map for Sec 03', body: 'MATH 1101 · Sec 03 is still a draft. Students cannot submit work until you approve it.', when: '3 hr ago', read: false, target: { name: 'course-setup', courseId: 'm4' } },
+  { id: 'n-i3', kind: 'info', title: 'Partial distribution errors are up', body: 'MATH 1101 · Sec 02: 9 students missed a term when distributing this week, up 4 from last week.', when: 'Yesterday', read: true, target: { name: 'instructor-dashboard', courseId: 'm2' } },
+  { id: 'n-i4', kind: 'report', title: 'Midterm CLO report is ready', body: 'MATH 1101 · Sec 02. Download the CLO attainment summary for program assessment.', when: 'Mon', read: true, target: { name: 'reports', courseId: 'm2' } },
+]

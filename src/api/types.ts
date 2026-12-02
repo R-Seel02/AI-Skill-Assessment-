@@ -24,6 +24,32 @@ export type InstructorProfile = { name: string; initials: string; dept: string }
 
 export type Session = { role: 'student'; student: StudentProfile } | { role: 'instructor'; instructor: InstructorProfile }
 
+/* ---------------- Notifications ---------------- */
+
+/** Where a notification leads. Mirrors the app's routes, so the back end can send it as JSON. */
+export type NotificationTarget =
+  | { name: 'student-dashboard' }
+  | { name: 'upload'; assignmentId: string; problemId: string }
+  | { name: 'report'; reportId: string }
+  | { name: 'course-setup'; courseId: string }
+  | { name: 'instructor-dashboard'; courseId: string }
+  | { name: 'review'; courseId: string }
+  | { name: 'student-progress'; courseId: string }
+  | { name: 'reports'; courseId: string }
+
+export type NotificationKind = 'feedback' | 'due' | 'review' | 'dispute' | 'setup' | 'report' | 'info'
+
+export type AppNotification = {
+  id: string
+  kind: NotificationKind
+  title: string
+  body: string
+  /** Relative time, as the back end formats it (for example "12 min ago"). */
+  when: string
+  read: boolean
+  target: NotificationTarget
+}
+
 /* ---------------- Course Map ---------------- */
 
 export type Lecture = { id: string; title: string; kind: 'Slides' | 'Notes' | 'Handout' | 'Video' }

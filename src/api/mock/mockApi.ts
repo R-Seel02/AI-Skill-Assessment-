@@ -8,6 +8,7 @@
 import { cloAttained, defaultSettings, levelOf, skillsOf } from '../../lib/mastery'
 import type { MathDxApi } from '../client'
 import type {
+  AppNotification,
   ClassProgress,
   Clo,
   CloReport,
@@ -87,6 +88,7 @@ function freshState() {
     submissions: {} as Record<string, SubmissionRecord>,
     reports: { 'rep-p4': { hintsShown: 1, helpful: null, disputed: false } } as Record<string, ReportState>,
     setup: {} as Record<string, SetupState>,
+    notifications: { student: structuredClone(fx.studentNotifications), instructor: structuredClone(fx.instructorNotifications) } as Record<Role, AppNotification[]>,
     nextId: 1,
   }
 }
@@ -220,6 +222,24 @@ function buildCloHeatmap(map: CourseMap, skillMap: Record<string, (number | null
 function reviewItemsFor(courseId: string): ReviewItem[] {
   const resolved = state.resolvedReviews[courseId] ?? []
   return [...(state.extraReviews[courseId] ?? []), ...fx.reviewQueue].filter((r) => !resolved.includes(r.id))
+}
+
+/* ---------------- Notifications ---------------- */
+
+/** The signed-in user's notifications. The review count follows the live queue. */
+function notificationsFor(role: Role): AppNotification[] {
+  return state.notifications[role].flatMap((n) => {
+    if (n.id !== 'n-i1') return [n]
+    const waiting = reviewItemsFor('m2').length
+    if (waiting === 0) return []
+    return [{ ...n, title: `${waiting} ${waiting === 1 ? 'diagnosis' : 'diagnoses'} waiting for your review` }]
+  })
+}
+
+function signedInRole(): Role {
+  const role = storedRole()
+  if (!role) throw new Error('Sign in first')
+  return role
 }
 
 /* ---------------- Submission pipeline clock ---------------- */
@@ -385,6 +405,18 @@ export const mockApi: MathDxApi = {
     return delay(undefined)
   },
 
+  /* ---------- Notifications ---------- */
+
+  async listNotifications() {
+    return delay(notificationsFor(signedInRole()))
+  },
+
+  async markNotificationsRead(ids) {
+    const role = signedInRole()
+    for (const n of state.notifications[role]) if (!ids || ids.includes(n.id)) n.read = true
+    return delay(notificationsFor(role))
+  },
+
   /* ---------- Student ---------- */
 
   async getStudentHome() {
@@ -501,6 +533,15 @@ export const mockApi: MathDxApi = {
         tag: 'Student dispute',
       }
       state.extraReviews[courseId] = [item, ...(state.extraReviews[courseId] ?? [])]
+      state.notifications.instructor.unshift({
+        id: newId('n'),
+        kind: 'dispute',
+        title: `${token} disputed a diagnosis`,
+        body: `${fx.student.courseLabel}. Problem Set 4 · Problem 4 is back in your review queue.`,
+        when: 'Just now',
+        read: false,
+        target: { name: 'review', courseId },
+      })
     }
     return delay(report(reportId))
   },

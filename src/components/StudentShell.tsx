@@ -1,8 +1,9 @@
-import { Bell, ClipboardList, HelpCircle, LayoutDashboard, Search, Target } from 'lucide-react'
+import { ClipboardList, HelpCircle, LayoutDashboard, Search, Target } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { navigate, type Route } from '../router'
 import { useStudent } from '../session'
+import { Notifications } from './Notifications'
 import { Avatar, Logo, SignOutButton, SkipLink, ThemeToggle } from './ui'
 
 type NavId = 'dashboard' | 'assignments' | 'mastery'
@@ -82,10 +83,7 @@ export function StudentShell({ active, breadcrumb, children }: { active: NavId; 
             <input placeholder="Search problems, lectures…" className="h-9 w-64 rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-9 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-300 focus:bg-white focus:outline-none" />
           </label>
           <ThemeToggle />
-          <button type="button" aria-label="Notifications" className="relative grid size-9 cursor-pointer place-items-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800">
-            <Bell className="size-[18px]" />
-            <span className="absolute top-2 right-2 size-2 rounded-full bg-amber-500 ring-2 ring-white" />
-          </button>
+          <Notifications />
           <Avatar initials={student.initials} className="size-8 text-xs lg:hidden" />
           <SignOutButton className="lg:hidden" />
         </div>

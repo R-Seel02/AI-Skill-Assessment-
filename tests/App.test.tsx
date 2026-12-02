@@ -136,3 +136,31 @@ describe('Every instructor route renders', () => {
     expect(await screen.findByText(heading, { selector: 'h1' })).toBeInTheDocument()
   })
 })
+
+describe('Notifications', () => {
+  it('lists notifications, marks them read, and opens the one you pick', async () => {
+    await signInAs('student')
+    await screen.findByRole('heading', { level: 1, name: /Good afternoon/ })
+    const bell = await screen.findByRole('button', { name: 'Notifications, 2 unread' })
+    fireEvent.click(bell)
+    expect(bell).toHaveAttribute('aria-expanded', 'true')
+    const panel = await screen.findByRole('dialog', { name: 'Notifications' })
+    expect(within(panel).getByText('Your feedback is ready')).toBeInTheDocument()
+
+    fireEvent.click(within(panel).getByText('Your feedback is ready'))
+    await waitFor(() => expect(window.location.hash).toBe('#/student/reports/rep-p4'))
+    expect(await screen.findByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument()
+  })
+
+  it('marks everything read and closes on Escape', async () => {
+    await signInAs('instructor')
+    await waitFor(() => expect(window.location.hash).toBe('#/instructor/courses'))
+    fireEvent.click(await screen.findByRole('button', { name: /^Notifications, \d unread$/ }))
+    const panel = await screen.findByRole('dialog', { name: 'Notifications' })
+    fireEvent.click(within(panel).getByRole('button', { name: /Mark all as read/ }))
+    expect(await within(panel).findByText('You’re all caught up')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Notifications' })).not.toBeInTheDocument()
+  })
+})

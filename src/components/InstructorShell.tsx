@@ -1,8 +1,9 @@
-import { Bell, ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { navigate, type CourseRouteName } from '../router'
 import { useWorkspace } from '../session'
+import { Notifications } from './Notifications'
 import { Avatar, Logo, SignOutButton, SkipLink, ThemeToggle } from './ui'
 
 export type InstructorNavId = 'courses' | 'dashboard' | 'review' | 'students' | 'reports' | 'settings'
@@ -79,10 +80,7 @@ export function InstructorShell({ active, courseId, showCourses = true, children
               <input placeholder="Search Skills, CLOs, submissions…" className="h-9 w-64 rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-9 text-sm placeholder:text-slate-400 focus:border-brand-300 focus:bg-white focus:outline-none" />
             </label>
             <ThemeToggle />
-            <button type="button" aria-label="Notifications" className="relative grid size-9 cursor-pointer place-items-center rounded-xl text-slate-500 hover:bg-slate-100">
-              <Bell className="size-[18px]" />
-              <span className="absolute top-2 right-2 size-2 rounded-full bg-amber-500 ring-2 ring-white" />
-            </button>
+            <Notifications />
             <div className="flex items-center gap-2.5 pl-2">
               <Avatar initials={instructor.initials} tone="violet" className="size-8 text-xs" />
               <div className="hidden leading-tight sm:block">
