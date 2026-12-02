@@ -1,24 +1,57 @@
 import { ChevronRight, Eye, EyeOff, Search, ShieldCheck, X } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
-import type { InstructorProps } from '../App'
+import { api, type ClassProgress, type StudentRecord } from '../api'
 import { InstructorShell, PageHeader } from '../components/InstructorShell'
-import { Badge, Button, Card, Modal } from '../components/ui'
-import { classStudents, cloAttained, clos, levelClass, levelOf, skills, type ClassStudent } from '../data'
+import { Async, Badge, Button, Card, Modal } from '../components/ui'
 import { cn } from '../lib/cn'
+import { cloAttained, levelClass, levelOf, skillsOf } from '../lib/mastery'
+import { useApi } from '../lib/useApi'
 
-export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChange, queueCount, settings }: InstructorProps) {
-  const course = courses[courseIndex]
-  const [revealed, setRevealed] = useState<Record<string, boolean>>({})
-  const [confirming, setConfirming] = useState<ClassStudent | null>(null)
-  const [open, setOpen] = useState<string | null>(classStudents[0].token)
-  const [log, setLog] = useState<string[]>([])
+export function StudentProgress({ courseId }: { courseId: string }) {
+  const progress = useApi(() => api.getClassProgress(courseId), [courseId])
+  return (
+    <InstructorShell active="students" courseId={courseId}>
+      <Async state={progress}>{(p) => <ProgressView data={p} />}</Async>
+    </InstructorShell>
+  )
+}
+
+function ProgressView({ data }: { data: ClassProgress }) {
+  const { course, settings, students: classStudents } = data
+  const { clos, skills } = data.courseMap
+  /** Names revealed this session, by token. Cleared when the page or session ends (REQ-68). */
+  const [names, setNames] = useState<Record<string, string>>({})
+  const [confirming, setConfirming] = useState<StudentRecord | null>(null)
+  const [open, setOpen] = useState<string | null>(classStudents[0]?.token ?? null)
+  const [logged, setLogged] = useState(data.revealsLogged)
+  const [revealError, setRevealError] = useState<string | null>(null)
   const [confirmAll, setConfirmAll] = useState(false)
+  const revealed = names
   const [query, setQuery] = useState('')
   const [cloFilter, setCloFilter] = useState('all')
   const [status, setStatus] = useState<'any' | 'attained' | 'not-yet'>('any')
   const [skillFilter, setSkillFilter] = useState('any')
 
   const mappedClos = clos.filter((c) => skills.some((k) => k.cloId === c.id))
+  const attainedOn = (st: StudentRecord, cloId: string) => cloAttained(st.skillScores, skillsOf(skills, cloId), settings)
+
+  const reveal = async (tokens: string[]) => {
+    setRevealError(null)
+    try {
+      const res = await api.revealNames(course.id, tokens)
+      setNames((n) => ({ ...n, ...res.names }))
+      setLogged(res.revealsLogged)
+    } catch (e) {
+      setRevealError(e instanceof Error ? e.message : 'Could not reveal names')
+    }
+  }
+  const hide = (token?: string) =>
+    setNames((n) => {
+      if (!token) return {}
+      const next = { ...n }
+      delete next[token]
+      return next
+    })
   const allRevealed = classStudents.every((st) => revealed[st.token])
   const anyRevealed = classStudents.some((st) => revealed[st.token])
   const filtersOn = query !== '' || cloFilter !== 'all' || status !== 'any' || skillFilter !== 'any'
@@ -26,19 +59,20 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     return classStudents.filter((st) => {
-      if (q && !st.token.toLowerCase().includes(q) && !(revealed[st.token] && st.name.toLowerCase().includes(q))) return false
+      if (q && !st.token.toLowerCase().includes(q) && !names[st.token]?.toLowerCase().includes(q)) return false
       if (status !== 'any') {
         const ids = cloFilter === 'all' ? mappedClos.map((c) => c.id) : [cloFilter]
-        const attained = ids.every((id) => cloAttained(st, id, settings))
+        const attained = ids.every((id) => attainedOn(st, id))
         if (status === 'attained' ? !attained : attained) return false
       }
       if (skillFilter !== 'any') {
         const pool = skillFilter === 'struggling-any' ? skills.filter((k) => cloFilter === 'all' || k.cloId === cloFilter) : skills.filter((k) => k.id === skillFilter)
-        if (!pool.some((k) => levelOf(st.skill[k.id], settings) === 'Struggling')) return false
+        if (!pool.some((k) => levelOf(st.skillScores[k.id], settings) === 'Struggling')) return false
       }
       return true
     })
-  }, [query, cloFilter, status, skillFilter, revealed, settings, mappedClos])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, cloFilter, status, skillFilter, names, settings, classStudents, skills])
 
   const clearFilters = () => {
     setQuery('')
@@ -49,20 +83,20 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
   const field = 'h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-brand-300 focus:outline-none'
 
   return (
-    <InstructorShell active="students" onNavigate={onNavigate} courses={courses} courseIndex={courseIndex} onCourseChange={onCourseChange} queueCount={queueCount}>
+    <>
       <PageHeader
         eyebrow={`${course.code} · ${course.section}`}
         title="Student Progress"
         subtitle="Each student’s mastery of every CLO and Skill. Students appear as anonymous tokens by default."
         actions={
           allRevealed ? (
-            <Button variant="secondary" onClick={() => setRevealed({})}>
+            <Button variant="secondary" onClick={() => hide()}>
               <EyeOff /> Hide all names
             </Button>
           ) : (
             <>
               {anyRevealed && (
-                <Button variant="ghost" onClick={() => setRevealed({})}>
+                <Button variant="ghost" onClick={() => hide()}>
                   <EyeOff /> Hide all
                 </Button>
               )}
@@ -79,8 +113,17 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
         <p className="min-w-0 flex-1">
           Names are hidden by default. <span className="font-medium text-slate-800">Only the instructor of record</span> can reveal a name, and <span className="font-medium text-slate-800">every reveal is logged</span> with your name, the student token, and the time.
         </p>
-        {log.length > 0 && <Badge tone="slate">{log.length} reveal{log.length > 1 ? 's' : ''} logged this session</Badge>}
+        {logged > 0 && (
+          <Badge tone="slate">
+            {logged} reveal{logged > 1 ? 's' : ''} logged
+          </Badge>
+        )}
       </div>
+      {revealError && (
+        <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800 ring-1 ring-rose-200">
+          {revealError}
+        </p>
+      )}
 
       <Card className="mt-6 overflow-hidden">
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-6 py-4">
@@ -128,7 +171,7 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
             Showing <span className="font-medium text-slate-800">{shown.length}</span> of {classStudents.length}
           </p>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/70 text-left text-xs font-medium tracking-wide text-slate-500 uppercase">
@@ -155,20 +198,20 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
               )}
               {shown.map((st) => {
                 const isOpen = open === st.token
-                const mastered = skills.filter((k) => st.skill[k.id] >= settings.mastered).length
+                const mastered = skills.filter((k) => st.skillScores[k.id] >= settings.mastered).length
                 return (
                   <Fragment key={st.token}>
                     <tr className={cn('hover:bg-slate-50/60', isOpen && 'bg-slate-50/60')}>
                       <td className="px-6 py-3">
-                        <button type="button" onClick={() => setOpen(isOpen ? null : st.token)} className="flex cursor-pointer items-center gap-2 text-left">
-                          <ChevronRight className={cn('size-4 text-slate-400 transition-transform', isOpen && 'rotate-90')} />
+                        <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : st.token)} className="flex cursor-pointer items-center gap-2 text-left">
+                          <ChevronRight className={cn('size-4 text-slate-400 transition-transform', isOpen && 'rotate-90')} aria-hidden />
                           <span className="font-mono font-medium text-slate-800">{st.token}</span>
-                          {revealed[st.token] && <span className="text-slate-500">· {st.name}</span>}
+                          {revealed[st.token] && <span className="text-slate-500">· {revealed[st.token]}</span>}
                         </button>
                       </td>
                       {clos.map((c) => {
                         const hasSkills = skills.some((k) => k.cloId === c.id)
-                        const ok = cloAttained(st, c.id, settings)
+                        const ok = attainedOn(st, c.id)
                         return (
                           <td key={c.id} className="px-3 py-3 text-center">
                             {!hasSkills ? <span className="text-xs text-slate-400">n/a</span> : ok ? <Badge tone="success">Attained</Badge> : <Badge tone="slate">Not yet</Badge>}
@@ -180,11 +223,11 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
                       </td>
                       <td className="px-6 py-3 text-right">
                         {revealed[st.token] ? (
-                          <Button size="sm" variant="ghost" onClick={() => setRevealed({ ...revealed, [st.token]: false })}>
+                          <Button size="sm" variant="ghost" onClick={() => hide(st.token)} aria-label={`Hide name for ${st.token}`}>
                             <EyeOff /> Hide name
                           </Button>
                         ) : (
-                          <Button size="sm" variant="secondary" onClick={() => setConfirming(st)}>
+                          <Button size="sm" variant="secondary" onClick={() => setConfirming(st)} aria-label={`Reveal name for ${st.token}`}>
                             <Eye /> Reveal name
                           </Button>
                         )}
@@ -202,14 +245,16 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
                                   <p className="text-xs font-semibold text-slate-700">{c.code}</p>
                                   <ul className="mt-2 space-y-1.5">
                                     {ks.map((k) => {
-                                      const v = st.skill[k.id]
+                                      const v = st.skillScores[k.id]
                                       const l = levelOf(v, settings)
                                       return (
                                         <li key={k.id} className="flex items-center gap-2 text-xs">
                                           <span className="min-w-0 flex-1 truncate text-slate-600" title={k.name}>
                                             {k.name}
                                           </span>
-                                          <span className={cn('rounded px-1.5 py-0.5 font-semibold tabular-nums', levelClass[l])}>{v}%</span>
+                                          <span className={cn('rounded px-1.5 py-0.5 font-semibold tabular-nums', levelClass[l])} title={l}>
+                                            {v}%<span className="sr-only"> ({l})</span>
+                                          </span>
                                         </li>
                                       )
                                     })}
@@ -238,11 +283,8 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
             Cancel
           </Button>
           <Button
-            onClick={() => {
-              if (confirming) {
-                setRevealed({ ...revealed, [confirming.token]: true })
-                setLog([...log, confirming.token])
-              }
+            onClick={async () => {
+              if (confirming) await reveal([confirming.token])
               setConfirming(null)
             }}
           >
@@ -260,10 +302,8 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
             Cancel
           </Button>
           <Button
-            onClick={() => {
-              const newly = classStudents.filter((st) => !revealed[st.token]).map((st) => st.token)
-              setRevealed(Object.fromEntries(classStudents.map((st) => [st.token, true])))
-              setLog([...log, ...newly])
+            onClick={async () => {
+              await reveal(classStudents.filter((st) => !revealed[st.token]).map((st) => st.token))
               setConfirmAll(false)
             }}
           >
@@ -271,6 +311,6 @@ export function StudentProgress({ onNavigate, courses, courseIndex, onCourseChan
           </Button>
         </div>
       </Modal>
-    </InstructorShell>
+    </>
   )
 }

@@ -1,12 +1,13 @@
 import { Bell, ChevronDown, Search } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { instructor, type Course, type Screen } from '../data'
+import { useEffect, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
-import { Avatar, Logo, ThemeToggle } from './ui'
+import { navigate, type CourseRouteName } from '../router'
+import { useWorkspace } from '../session'
+import { Avatar, Logo, SignOutButton, SkipLink, ThemeToggle } from './ui'
 
 export type InstructorNavId = 'courses' | 'dashboard' | 'review' | 'students' | 'reports' | 'settings'
 
-const nav: { id: InstructorNavId; label: string; target: Screen; count?: boolean }[] = [
+const nav: { id: InstructorNavId; label: string; target: 'my-courses' | CourseRouteName; count?: boolean }[] = [
   { id: 'courses', label: 'My Courses', target: 'my-courses' },
   { id: 'dashboard', label: 'Dashboard', target: 'instructor-dashboard' },
   { id: 'review', label: 'Review Queue', target: 'review', count: true },
@@ -15,27 +16,35 @@ const nav: { id: InstructorNavId; label: string; target: Screen; count?: boolean
   { id: 'settings', label: 'Settings', target: 'settings' },
 ]
 
-export function InstructorShell({
-  active,
-  onNavigate,
-  courses,
-  courseIndex,
-  onCourseChange,
-  queueCount = 5,
-  showCourses = true,
-  children,
-}: {
-  active: InstructorNavId
-  onNavigate: (s: Screen) => void
-  courses: Course[]
-  courseIndex: number
-  onCourseChange: (i: number) => void
-  queueCount?: number
-  showCourses?: boolean
-  children: ReactNode
-}) {
+/** Pages with a course switcher stay on the same page when the course changes. */
+const tabFor: Record<InstructorNavId, CourseRouteName | null> = {
+  courses: null,
+  dashboard: 'instructor-dashboard',
+  review: 'review',
+  students: 'student-progress',
+  reports: 'reports',
+  settings: 'settings',
+}
+
+export function InstructorShell({ active, courseId, showCourses = true, children }: { active: InstructorNavId; courseId?: string; showCourses?: boolean; children: ReactNode }) {
+  const { instructor, courses, queueCounts, refreshQueueCount } = useWorkspace()
+  const approved = courses?.filter((c) => c.mapStatus === 'Approved') ?? []
+  // Course-less pages (My Courses, setup) link to the first live course.
+  const linkCourse = courseId && approved.some((c) => c.id === courseId) ? courseId : approved[0]?.id
+  const queueCount = linkCourse ? queueCounts[linkCourse] : undefined
+
+  useEffect(() => {
+    if (linkCourse) refreshQueueCount(linkCourse)
+  }, [linkCourse, refreshQueueCount])
+
+  const go = (target: 'my-courses' | CourseRouteName) => {
+    if (target === 'my-courses') navigate({ name: 'my-courses' })
+    else if (linkCourse) navigate({ name: target, courseId: linkCourse })
+  }
+
   return (
     <div className="min-h-screen bg-canvas">
+      <SkipLink />
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-6 px-5 sm:px-8">
           <Logo />
@@ -47,11 +56,17 @@ export function InstructorShell({
                   key={item.id}
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
-                  onClick={() => onNavigate(item.target)}
+                  disabled={item.target !== 'my-courses' && !linkCourse}
+                  onClick={() => go(item.target)}
                   className={cn('relative flex cursor-pointer items-center gap-2 px-3 text-sm font-medium whitespace-nowrap transition-colors', isActive ? 'text-brand-700' : 'text-slate-500 hover:text-slate-900')}
                 >
                   {item.label}
-                  {item.count && <span className="rounded-full bg-amber-100 px-1.5 text-[11px] leading-5 font-semibold text-amber-800 tabular-nums">{queueCount}</span>}
+                  {item.count && queueCount !== undefined && (
+                    <span className="rounded-full bg-amber-100 px-1.5 text-[11px] leading-5 font-semibold text-amber-800 tabular-nums">
+                      {queueCount}
+                      <span className="sr-only"> held for review</span>
+                    </span>
+                  )}
                   {isActive && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-brand-600" />}
                 </button>
               )
@@ -74,6 +89,7 @@ export function InstructorShell({
                 <p className="text-sm font-medium text-slate-900">{instructor.name}</p>
                 <p className="text-xs text-slate-500">Instructor of record</p>
               </div>
+              <SignOutButton />
             </div>
           </div>
         </div>
@@ -81,7 +97,7 @@ export function InstructorShell({
         {/* Mobile nav */}
         <nav aria-label="Instructor mobile" className="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 lg:hidden">
           {nav.map((item) => (
-            <button key={item.id} type="button" onClick={() => onNavigate(item.target)} className={cn('cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap', item.id === active ? 'bg-brand-50 text-brand-700' : 'text-slate-600')}>
+            <button key={item.id} type="button" aria-current={item.id === active ? 'page' : undefined} onClick={() => go(item.target)} className={cn('cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap', item.id === active ? 'bg-brand-50 text-brand-700' : 'text-slate-600')}>
               {item.label}
             </button>
           ))}
@@ -92,16 +108,16 @@ export function InstructorShell({
             <div className="mx-auto flex max-w-[1440px] items-center gap-3 overflow-x-auto px-5 py-2 sm:px-8">
               <span className="shrink-0 text-xs font-medium tracking-wide text-slate-400 uppercase">Course</span>
               <div role="tablist" aria-label="Course" className="flex items-center gap-1">
-                {courses.map((c, i) => {
-                  if (c.mapStatus !== 'Approved') return null
-                  const selected = i === courseIndex
+                {approved.map((c) => {
+                  const selected = c.id === courseId
+                  const tab = tabFor[active]
                   return (
                     <button
                       key={c.id}
                       role="tab"
                       type="button"
                       aria-selected={selected}
-                      onClick={() => onCourseChange(i)}
+                      onClick={() => tab && navigate({ name: tab, courseId: c.id })}
                       className={cn('flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors', selected ? 'bg-white text-slate-900 shadow-card ring-1 ring-slate-200' : 'text-slate-500 hover:bg-white/70 hover:text-slate-800')}
                     >
                       <span className={cn('size-1.5 rounded-full', selected ? 'bg-brand-600' : 'bg-slate-300')} />
@@ -111,13 +127,13 @@ export function InstructorShell({
                 })}
               </div>
               <button type="button" className="ml-auto flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-slate-600 hover:bg-white">
-                Fall 2026 <ChevronDown className="size-3.5" />
+                {approved[0]?.term ?? 'Term'} <ChevronDown className="size-3.5" />
               </button>
             </div>
           </div>
         )}
       </header>
-      <main className="mx-auto w-full max-w-[1440px] px-5 pt-7 pb-28 sm:px-8">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto outline-none w-full max-w-[1440px] px-5 pt-7 pb-28 sm:px-8">{children}</main>
     </div>
   )
 }

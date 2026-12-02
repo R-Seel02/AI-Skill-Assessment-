@@ -1,15 +1,28 @@
 import { Check, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import type { InstructorProps } from '../App'
+import { api, type Course, type MasterySettings } from '../api'
 import { InstructorShell, PageHeader } from '../components/InstructorShell'
-import { Button, Card } from '../components/ui'
-import { defaultSettings, levelDot, type MasterySettings } from '../data'
+import { Async, Button, Card } from '../components/ui'
 import { cn } from '../lib/cn'
+import { defaultSettings, levelDot } from '../lib/mastery'
+import { useApi } from '../lib/useApi'
+import { useWorkspace } from '../session'
 
-export function MasterySettingsScreen({ onNavigate, courses, courseIndex, onCourseChange, queueCount, settings, onSave }: InstructorProps & { onSave: (s: MasterySettings) => void }) {
+export function MasterySettingsScreen({ courseId }: { courseId: string }) {
+  const settings = useApi(() => api.getMasterySettings(courseId), [courseId])
+  const course = useWorkspace().courses?.find((c) => c.id === courseId)
+  return (
+    <InstructorShell active="settings" courseId={courseId}>
+      <Async state={settings}>{(s) => <SettingsForm courseId={courseId} course={course} initial={s} onSaved={settings.setData} />}</Async>
+    </InstructorShell>
+  )
+}
+
+function SettingsForm({ courseId, course, initial: settings, onSaved }: { courseId: string; course?: Course; initial: MasterySettings; onSaved: (s: MasterySettings) => void }) {
   const [form, setForm] = useState(settings)
   const [saved, setSaved] = useState(false)
-  const course = courses[courseIndex]
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const set = (patch: Partial<MasterySettings>) => {
     setForm((f) => ({ ...f, ...patch }))
     setSaved(false)
@@ -17,8 +30,8 @@ export function MasterySettingsScreen({ onNavigate, courses, courseIndex, onCour
   const dirty = JSON.stringify(form) !== JSON.stringify(settings)
 
   return (
-    <InstructorShell active="settings" onNavigate={onNavigate} courses={courses} courseIndex={courseIndex} onCourseChange={onCourseChange} queueCount={queueCount}>
-      <PageHeader eyebrow={`${course.code} · ${course.section}`} title="Mastery settings" subtitle="How MathDx decides when a Skill is mastered and when a CLO is attained. Changes update the dashboard and reports." />
+    <>
+      <PageHeader eyebrow={course ? `${course.code} · ${course.section}` : undefined} title="Mastery settings" subtitle="How MathDx decides when a Skill is mastered and when a CLO is attained. Changes update the dashboard and reports." />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card className="p-6">
@@ -73,8 +86,13 @@ export function MasterySettingsScreen({ onNavigate, courses, courseIndex, onCour
       </div>
 
       <div className="mt-6 flex items-center justify-end gap-3">
+        {error && (
+          <span role="alert" className="text-sm text-rose-700">
+            {error}
+          </span>
+        )}
         {saved && !dirty && (
-          <span className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+          <span role="status" className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
             <Check className="size-4" /> Saved. Dashboard and reports updated.
           </span>
         )}
@@ -82,16 +100,24 @@ export function MasterySettingsScreen({ onNavigate, courses, courseIndex, onCour
           <RotateCcw /> Reset to defaults
         </Button>
         <Button
-          disabled={!dirty}
-          onClick={() => {
-            onSave(form)
-            setSaved(true)
+          disabled={!dirty || saving}
+          onClick={async () => {
+            setSaving(true)
+            setError(null)
+            try {
+              onSaved(await api.saveMasterySettings(courseId, form))
+              setSaved(true)
+            } catch (e) {
+              setError(e instanceof Error ? e.message : 'Could not save')
+            } finally {
+              setSaving(false)
+            }
           }}
         >
-          Save settings
+          {saving ? 'Saving…' : 'Save settings'}
         </Button>
       </div>
-    </InstructorShell>
+    </>
   )
 }
 

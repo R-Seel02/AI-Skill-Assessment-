@@ -1,7 +1,9 @@
 import katex from 'katex'
-import { Moon, Sun } from 'lucide-react'
-import { useMemo, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { AlertTriangle, Loader2, LogOut, Moon, Sun } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
+import { navigate } from '../router'
+import { useSession } from '../session'
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
@@ -33,7 +35,7 @@ export function CardHeader({
           {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
         </div>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="max-w-full shrink-0">{action}</div>}
     </div>
   )
 }
@@ -98,7 +100,7 @@ const badgeTones: Record<Tone, string> = {
 
 export function Badge({ tone = 'slate', className, children, icon }: { tone?: Tone; className?: string; children: ReactNode; icon?: ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset [&_svg]:size-3.5', badgeTones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium max-w-full sm:whitespace-nowrap ring-1 ring-inset [&_svg]:size-3.5', badgeTones[tone], className)}>
       {icon}
       {children}
     </span>
@@ -179,16 +181,114 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   )
 }
 
-/** A simple centered modal dialog. */
+/** A centered modal dialog. Escape closes it; focus moves into it and back to where it was. */
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
+  useEffect(() => {
+    if (!open) return
+    const previous = document.activeElement as HTMLElement | null
+    const first = ref.current?.querySelector<HTMLElement>('button, [href], input, select, textarea')
+    first?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeRef.current()
+      if (e.key === 'Tab' && ref.current) {
+        const items = Array.from(ref.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, select, textarea'))
+        if (items.length === 0) return
+        const [head, tail] = [items[0], items[items.length - 1]]
+        if (e.shiftKey && document.activeElement === head) {
+          e.preventDefault()
+          tail.focus()
+        } else if (!e.shiftKey && document.activeElement === tail) {
+          e.preventDefault()
+          head.focus()
+        }
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      previous?.focus()
+    }
+  }, [open])
   if (!open) return null
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-900/40 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-md animate-fade-up rounded-2xl bg-white p-6 shadow-float" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="modal-title" className="w-full max-w-md animate-fade-up rounded-2xl bg-white p-6 shadow-float" onClick={(e) => e.stopPropagation()}>
+        <h2 id="modal-title" className="text-lg font-semibold text-slate-900">
+          {title}
+        </h2>
         {children}
       </div>
     </div>
+  )
+}
+
+/* ---------------- Loading, errors, session ---------------- */
+
+/** Placeholder shown while a page's data loads. */
+export function Loading({ label = 'Loading…', className }: { label?: string; className?: string }) {
+  return (
+    <div role="status" className={cn('flex items-center justify-center gap-2 py-24 text-sm text-slate-500', className)}>
+      <Loader2 className="size-4 animate-spin text-brand-600" aria-hidden /> {label}
+    </div>
+  )
+}
+
+/** Shown when an API call fails, with a way to try again. */
+export function ErrorPanel({ error, onRetry, className }: { error: Error; onRetry?: () => void; className?: string }) {
+  return (
+    <div role="alert" className={cn('mx-auto mt-10 max-w-lg rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-900', className)}>
+      <p className="flex items-center gap-2 font-semibold">
+        <AlertTriangle className="size-4" aria-hidden /> Something went wrong
+      </p>
+      <p className="mt-1 text-rose-800">{error.message}. Check your connection and try again.</p>
+      {onRetry && (
+        <Button variant="secondary" size="sm" className="mt-4" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/** Renders loading and error states, then `children` with the loaded data. */
+export function Async<T>({ state, children, label }: { state: { data: T | undefined; error: Error | undefined; reload: () => void }; children: (data: T) => ReactNode; label?: string }) {
+  if (state.error) return <ErrorPanel error={state.error} onRetry={state.reload} />
+  if (state.data === undefined) return <Loading label={label} />
+  return <>{children(state.data)}</>
+}
+
+export function SignOutButton({ className }: { className?: string }) {
+  const { signOut } = useSession()
+  return (
+    <button
+      type="button"
+      aria-label="Sign out"
+      title="Sign out"
+      onClick={async () => {
+        await signOut()
+        navigate({ name: 'sign-in' })
+      }}
+      className={cn('grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800', className)}
+    >
+      <LogOut className="size-[18px]" />
+    </button>
+  )
+}
+
+/** First focusable element on every page: jumps keyboard users past the navigation. */
+export function SkipLink() {
+  return (
+    <a href="#main" onClick={(e) => {
+        e.preventDefault()
+        document.getElementById('main')?.focus()
+      }} className="sr-only z-[70] rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+      Skip to main content
+    </a>
   )
 }
 

@@ -1,12 +1,17 @@
 import { Camera, CheckCircle2, Eye, FileText, ImageIcon, Info, Keyboard, ShieldCheck, Sparkles, Trash2, UploadCloud, X } from 'lucide-react'
-import { useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { api, type DemoScenario, type Problem } from '../api'
 import { HandwrittenWork } from '../components/HandwrittenWork'
 import { Crumb, StudentShell } from '../components/StudentShell'
-import { Badge, Button, Card, ProgressBar, Tex } from '../components/ui'
-import { mayaProblem, mismatchProblem, type Scenario, type Screen } from '../data'
+import { Async, Badge, Button, Card, ProgressBar, Tex } from '../components/ui'
 import { cn } from '../lib/cn'
+import { useApi } from '../lib/useApi'
+import { navigate } from '../router'
 
-type UploadFile = { id: string; name: string; size: string; kind: 'image' | 'pdf' | 'sample'; scenario?: Scenario; url?: string; progress: number }
+type UploadFile = { id: string; name: string; size: string; kind: 'image' | 'pdf' | 'sample'; scenario?: DemoScenario; url?: string; file?: File; progress: number }
+
+const MAX_BYTES = 20 * 1024 * 1024
+const ACCEPTED = /^(image\/(jpeg|png|heic|heif)|application\/pdf)$/
 
 const toolbar: { group: string; items: { label: string; insert: string; tex: string; caret?: number }[] }[] = [
   {
@@ -37,51 +42,91 @@ const toolbar: { group: string; items: { label: string; insert: string; tex: str
   },
 ]
 
-const samples: { scenario: Scenario; label: string; name: string }[] = [
-  { scenario: 'normal', label: 'Sample photo', name: 'IMG_2041_problem4.jpg' },
-  { scenario: 'pending', label: 'Sample: smudged photo', name: 'IMG_2056_quiz_prep.jpg' },
-  { scenario: 'mismatch', label: 'Sample: wrong course', name: 'IMG_1988_calc_hw.jpg' },
+/** Demo photos that drive each path through the pipeline (mock data only). */
+const samples: { scenario: DemoScenario; label: string; name: string; page: { prompt: string; lines: string[] } }[] = [
+  { scenario: 'normal', label: 'Sample photo', name: 'IMG_2041_problem4.jpg', page: { prompt: '3(x − 4) + 2 = 2x + 5', lines: ['3(x − 4) + 2 = 2x + 5', '3x − 4 + 2 = 2x + 5', '3x − 2 = 2x + 5', '3x − 2x = 5 + 2', 'x = 7'] } },
+  { scenario: 'pending', label: 'Sample: smudged photo', name: 'IMG_2056_quiz_prep.jpg', page: { prompt: 'x² − 5x + 6 = 0', lines: ['x² − 5x + 6 = 0', '(x − 2)(x + 3) = 0', 'x = 2,  x = −3'] } },
+  { scenario: 'mismatch', label: 'Sample: wrong course', name: 'IMG_1988_calc_hw.jpg', page: { prompt: '∫ x² dx', lines: ['∫ x² dx = x³/3 + C', 'd/dx (sin x) = cos x'] } },
 ]
 
 function formatSize(bytes: number) {
   return bytes > 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`
 }
 
-export function UploadWork({ onNavigate, onSubmit }: { onNavigate: (s: Screen) => void; onSubmit: (scenario: Scenario) => void }) {
+export function UploadWork({ assignmentId, problemId }: { assignmentId: string; problemId: string }) {
+  const problem = useApi(() => api.getProblem(assignmentId, problemId), [assignmentId, problemId])
+  return (
+    <StudentShell active="assignments" breadcrumb={<Crumb items={['Assignments', problem.data?.assignmentTitle ?? '…', problem.data ? `Problem ${problem.data.number}` : '…']} />}>
+      <Async state={problem}>{(p) => <UploadView problem={p} />}</Async>
+    </StudentShell>
+  )
+}
+
+function UploadView({ problem }: { problem: Problem }) {
   const [files, setFiles] = useState<UploadFile[]>([])
   const [dragging, setDragging] = useState(false)
   const [tab, setTab] = useState<'type' | 'preview'>('type')
   const [answer, setAnswer] = useState('')
+  const [rejected, setRejected] = useState<string[]>([])
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const cameraRef = useRef<HTMLInputElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
+  const timers = useRef<ReturnType<typeof setInterval>[]>([])
+  useEffect(() => () => timers.current.forEach(clearInterval), [])
 
+  /** Local preparation progress (reading the file in the browser before it is sent). */
   const simulateProgress = (id: string) => {
     let p = 0
     const t = setInterval(() => {
-      p += 18 + Math.random() * 18
+      p += 27
       setFiles((fs) => fs.map((f) => (f.id === id ? { ...f, progress: Math.min(100, p) } : f)))
       if (p >= 100) clearInterval(t)
     }, 160)
+    timers.current.push(t)
   }
 
   const addFiles = (list: FileList | null) => {
     if (!list) return
-    const next = Array.from(list).map<UploadFile>((f) => ({
-      id: `${f.name}-${f.lastModified}-${Math.random()}`,
+    const all = Array.from(list)
+    const ok = all.filter((f) => (ACCEPTED.test(f.type) || /\.heic$/i.test(f.name)) && f.size <= MAX_BYTES)
+    setRejected(all.filter((f) => !ok.includes(f)).map((f) => f.name))
+    const next = ok.map<UploadFile>((f) => ({
+      id: `${f.name}-${f.lastModified}-${f.size}`,
       name: f.name,
       size: formatSize(f.size),
       kind: f.type === 'application/pdf' ? 'pdf' : 'image',
       url: f.type.startsWith('image/') ? URL.createObjectURL(f) : undefined,
+      file: f,
       progress: 0,
     }))
-    setFiles((fs) => [...fs, ...next])
+    setFiles((fs) => [...fs.filter((f) => f.kind !== 'sample'), ...next])
     next.forEach((f) => simulateProgress(f.id))
   }
 
   const addSample = (s: (typeof samples)[number]) => {
-    const id = `sample-${Date.now()}`
+    const id = `sample-${s.scenario}`
     setFiles([{ id, name: s.name, size: '2.4 MB', kind: 'sample', scenario: s.scenario, progress: 0 }])
     simulateProgress(id)
+  }
+
+  const submit = async () => {
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      const { submissionId } = await api.submitWork({
+        assignmentId: problem.assignmentId,
+        problemId: problem.problemId,
+        files: files.flatMap((f) => (f.file ? [f.file] : [])),
+        typedSteps: lines,
+        demoScenario: files.find((f) => f.scenario)?.scenario,
+      })
+      navigate({ name: 'analyzing', submissionId })
+    } catch (e) {
+      setSubmitError(e instanceof Error ? e.message : 'Upload failed')
+      setSubmitting(false)
+    }
   }
 
   const onDrop = (e: DragEvent) => {
@@ -104,28 +149,31 @@ export function UploadWork({ onNavigate, onSubmit }: { onNavigate: (s: Screen) =
 
   const lines = answer.split('\n').filter((l) => l.trim())
   const ready = files.some((f) => f.progress >= 100) || lines.length > 0
-  const scenario = files.find((f) => f.scenario)?.scenario ?? 'normal'
 
   return (
-    <StudentShell active="assignments" onNavigate={onNavigate} breadcrumb={<Crumb items={['Assignments', 'Problem Set 4', 'Problem 4']} />}>
+    <>
       <div>
         <div className="flex items-center gap-2">
-          <Badge tone="brand">Problem 4 of 5</Badge>
-          <Badge tone="warning">Due tomorrow, 11:59 PM</Badge>
+          <Badge tone="brand">
+            Problem {problem.number} of {problem.total}
+          </Badge>
+          <Badge tone={problem.dueSoon ? 'warning' : 'slate'}>{problem.due}</Badge>
         </div>
         <h1 className="mt-3 text-[28px] font-semibold tracking-tight text-slate-900">Submit your work</h1>
         <p className="mt-1 text-slate-500">Upload a photo of your handwritten or digital homework. Show every step; MathDx checks each line.</p>
       </div>
 
       <Card className="mt-6 flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-900 font-serif text-lg text-white italic">x</div>
+        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-900 font-serif text-lg text-white italic" aria-hidden>
+          x
+        </div>
         <div className="flex-1">
-          <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">Solve for x</p>
+          <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">{problem.instruction}</p>
           <div className="mt-1 text-xl text-slate-900">
-            <Tex>{mayaProblem.prompt}</Tex>
+            <Tex>{problem.prompt}</Tex>
           </div>
         </div>
-        <Badge tone="violet">CLO 1 · Linear equations</Badge>
+        <Badge tone="violet">{problem.cloLabel}</Badge>
       </Card>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
@@ -149,21 +197,28 @@ export function UploadWork({ onNavigate, onSubmit }: { onNavigate: (s: Screen) =
                 <Button onClick={() => inputRef.current?.click()}>
                   <ImageIcon /> Browse files
                 </Button>
-                <Button variant="secondary">
+                <Button variant="secondary" onClick={() => cameraRef.current?.click()}>
                   <Camera /> Use phone camera
                 </Button>
               </div>
               <p className="mt-4 text-xs text-slate-400">JPG, PNG, HEIC or PDF · up to 20 MB each</p>
-              <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
-                <span className="text-slate-400">Prototype:</span>
+              {api.isMock && <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
+                <span className="text-slate-500">Demo:</span>
                 {samples.map((s) => (
                   <button key={s.scenario} type="button" onClick={() => addSample(s)} className="cursor-pointer font-medium text-brand-600 underline-offset-2 hover:underline">
                     {s.label}
                   </button>
                 ))}
-              </div>
-              <input ref={inputRef} type="file" multiple accept="image/*,application/pdf" className="sr-only" onChange={(e) => addFiles(e.target.files)} />
+              </div>}
+              <input ref={inputRef} type="file" multiple accept="image/jpeg,image/png,image/heic,.heic,application/pdf" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => addFiles(e.target.files)} />
+              <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => addFiles(e.target.files)} />
             </div>
+
+            {rejected.length > 0 && (
+              <p role="alert" className="mx-2 mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800 ring-1 ring-rose-200">
+                {rejected.join(', ')} {rejected.length > 1 ? 'were' : 'was'} not added. Use a JPG, PNG, HEIC or PDF file of 20 MB or less.
+              </p>
+            )}
 
             {files.length > 0 && (
               <ul className="space-y-2 px-2 pt-3 pb-2">
@@ -171,11 +226,7 @@ export function UploadWork({ onNavigate, onSubmit }: { onNavigate: (s: Screen) =
                   <li key={f.id} className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-3">
                     <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200">
                       {f.kind === 'sample' ? (
-                        f.scenario === 'mismatch' ? (
-                          <HandwrittenWork prompt={mismatchProblem.prompt} lines={mismatchProblem.handwriting} className="rounded-none p-1!" />
-                        ) : (
-                          <HandwrittenWork prompt={mayaProblem.prompt.replace(/-/g, '−')} lines={mayaProblem.handwriting} className="rounded-none p-1!" />
-                        )
+                        <HandwrittenWork prompt={samples.find((s) => s.scenario === f.scenario)!.page.prompt} lines={samples.find((s) => s.scenario === f.scenario)!.page.lines} className="rounded-none p-1!" />
                       ) : f.url ? (
                         <img src={f.url} alt="" className="size-full object-cover" />
                       ) : (
@@ -285,16 +336,21 @@ export function UploadWork({ onNavigate, onSubmit }: { onNavigate: (s: Screen) =
           </Card>
 
           <div className="flex flex-col-reverse items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-            <Button variant="ghost" onClick={() => onNavigate('student-dashboard')}>
+            <Button variant="ghost" onClick={() => navigate({ name: 'student-dashboard' })}>
               <X /> Cancel
             </Button>
             <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
               <span className="text-center text-sm text-slate-500">{ready ? `${files.filter((f) => f.progress >= 100).length} file(s) · ${lines.length} typed step(s)` : 'Add a photo or type your steps to continue'}</span>
-              <Button size="lg" disabled={!ready} onClick={() => onSubmit(scenario)}>
-                <Sparkles /> Check my work
+              <Button size="lg" disabled={!ready || submitting} onClick={submit}>
+                <Sparkles /> {submitting ? 'Sending…' : 'Check my work'}
               </Button>
             </div>
           </div>
+          {submitError && (
+            <p role="alert" className="text-right text-sm text-rose-700">
+              {submitError}. Please try again.
+            </p>
+          )}
         </div>
 
         <div className="space-y-6">
@@ -324,6 +380,6 @@ export function UploadWork({ onNavigate, onSubmit }: { onNavigate: (s: Screen) =
           </Card>
         </div>
       </div>
-    </StudentShell>
+    </>
   )
 }

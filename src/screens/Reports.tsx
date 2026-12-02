@@ -1,35 +1,44 @@
 import { ArrowDownRight, ArrowUpRight, Download, FileSpreadsheet, FileText } from 'lucide-react'
-import type { InstructorProps } from '../App'
+import { api, type CloReport } from '../api'
 import { InstructorShell, PageHeader } from '../components/InstructorShell'
-import { Button, Card, ProgressBar } from '../components/ui'
-import { classStudents, cloAttained, clos, skills } from '../data'
+import { Async, Button, Card, ProgressBar } from '../components/ui'
 import { cn } from '../lib/cn'
+import { ruleText as describeRule } from '../lib/mastery'
+import { useApi } from '../lib/useApi'
+import { navigate } from '../router'
 
-export function Reports({ onNavigate, courses, courseIndex, onCourseChange, queueCount, settings }: InstructorProps) {
-  const course = courses[courseIndex]
-  const rows = clos.map((c, i) => {
-    const ks = skills.filter((k) => k.cloId === c.id)
-    const attained = ks.length ? classStudents.filter((st) => cloAttained(st, c.id, settings)).length : null
-    const pct = attained === null ? null : Math.round((attained / classStudents.length) * 100)
-    return { clo: c, skills: ks.length, attained, pct, change: [6, -2, 4, 0][i] }
-  })
-  const ruleText = settings.cloRule === 'all' ? 'all of its Skills mastered' : `at least ${settings.mostPct}% of its Skills mastered`
+export function Reports({ courseId }: { courseId: string }) {
+  const report = useApi(() => api.getCloReport(courseId), [courseId])
+  return (
+    <InstructorShell active="reports" courseId={courseId}>
+      <Async state={report}>{(r) => <ReportsView report={r} />}</Async>
+    </InstructorShell>
+  )
+}
+
+/** Quote a CSV field. */
+const csv = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
+
+function ReportsView({ report }: { report: CloReport }) {
+  const { course, settings, rows, studentsAssessed } = report
+  const ruleText = describeRule(settings)
 
   const downloadCsv = () => {
     const header = ['CLO', 'Objective (as written in syllabus)', 'Skills', 'Students assessed', 'Students attained', '% attained']
-    const lines = rows.map((r) => [r.clo.code, `"${r.clo.text}"`, r.skills, classStudents.length, r.attained ?? 'n/a', r.pct ?? 'n/a'].join(','))
-    const meta = [`# ${course.code} ${course.name} ${course.section} · Fall 2026`, `# Attainment rule: ${ruleText} (Mastered = at least ${settings.mastered}% of recent steps correct)`]
+    const lines = rows.map((r) => [r.clo.code, r.clo.text, r.skills, studentsAssessed, r.attained ?? 'n/a', r.pct ?? 'n/a'].map(csv).join(','))
+    const meta = [`# ${course.code} ${course.name} ${course.section} · ${course.term}`, `# Attainment rule: ${ruleText} (Mastered = at least ${settings.mastered}% of recent steps correct)`]
     const blob = new Blob([[...meta, header.join(','), ...lines].join('\n')], { type: 'text/csv' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `${course.code.replace(' ', '')}_${course.section.replace(' ', '')}_CLO_attainment.csv`
     a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 0)
   }
 
   return (
-    <InstructorShell active="reports" onNavigate={onNavigate} courses={courses} courseIndex={courseIndex} onCourseChange={onCourseChange} queueCount={queueCount}>
+    <>
       <PageHeader
-        eyebrow={`${course.code} · ${course.section} · Fall 2026`}
+        eyebrow={`${course.code} · ${course.section} · ${course.term}`}
         title="Reports"
         subtitle="CLO attainment summary for program assessment. Student data is aggregated; no names are included."
         actions={
@@ -50,12 +59,12 @@ export function Reports({ onNavigate, courses, courseIndex, onCourseChange, queu
             <h2 className="text-[15px] font-semibold text-slate-900">CLO attainment summary</h2>
             <p className="mt-0.5 text-sm text-slate-500">
               A student attains a CLO with {ruleText}. Mastered means at least {settings.mastered}% of recent steps correct.{' '}
-              <button type="button" onClick={() => onNavigate('settings')} className="cursor-pointer font-medium text-brand-700 hover:underline">
+              <button type="button" onClick={() => navigate({ name: 'settings', courseId: course.id })} className="cursor-pointer font-medium text-brand-700 hover:underline">
                 Change
               </button>
             </p>
           </div>
-          <span className="text-sm text-slate-500">{classStudents.length} students assessed</span>
+          <span className="text-sm text-slate-500">{studentsAssessed} students assessed</span>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
@@ -76,7 +85,7 @@ export function Reports({ onNavigate, courses, courseIndex, onCourseChange, queu
                     <p className="text-slate-500">{r.clo.text}</p>
                   </td>
                   <td className="px-3 py-3.5 text-center tabular-nums">{r.skills}</td>
-                  <td className="px-3 py-3.5 text-center tabular-nums">{r.attained === null ? '—' : `${r.attained}/${classStudents.length}`}</td>
+                  <td className="px-3 py-3.5 text-center tabular-nums">{r.attained === null ? '—' : `${r.attained}/${studentsAssessed}`}</td>
                   <td className="px-3 py-3.5">
                     {r.pct === null ? (
                       <span className="text-xs text-amber-700">Not assessable: no Skills in Course Map</span>
@@ -105,6 +114,6 @@ export function Reports({ onNavigate, courses, courseIndex, onCourseChange, queu
           <Download className="size-3.5" /> Exports include the CLO wording from your syllabus, the attainment rule, and aggregate counts only.
         </div>
       </Card>
-    </InstructorShell>
+    </>
   )
 }
