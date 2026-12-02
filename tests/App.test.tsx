@@ -17,7 +17,7 @@ describe('App', () => {
     window.location.hash = '#/instructor/courses'
     render(<App />)
     expect(await screen.findByRole('heading', { level: 1, name: 'Sign in to MathDx' })).toBeInTheDocument()
-    expect(window.location.hash).toBe('#/sign-in')
+    await waitFor(() => expect(window.location.hash).toBe('#/sign-in'))
   })
 
   it('signs a student in to their dashboard and back out', async () => {
@@ -117,5 +117,22 @@ describe('Instructor screens', () => {
     // Found by text: jsdom cannot compute styles for the KaTeX markup on this screen, which role queries need.
     fireEvent.click((await screen.findByText(/Approve diagnosis/)).closest('button')!)
     await waitFor(async () => expect((await mockApi.getReviewQueue('m2')).items.length).toBe(before - 1))
+  })
+})
+
+describe('Every instructor route renders', () => {
+  it.each([
+    ['#/instructor/courses', /^My Courses$/],
+    ['#/instructor/courses/m4/setup', /^Course setup/],
+    ['#/instructor/courses/m2/dashboard', /College Algebra/],
+    ['#/instructor/courses/m2/review', /^Review Queue$/],
+    ['#/instructor/courses/m2/students', /^Student Progress$/],
+    ['#/instructor/courses/m2/reports', /^Reports$/],
+    ['#/instructor/courses/m2/settings', /^Mastery settings$/],
+  ])('%s', async (hash, heading) => {
+    await signInAs('instructor')
+    await waitFor(() => expect(window.location.hash).toBe('#/instructor/courses'))
+    go(hash)
+    expect(await screen.findByText(heading, { selector: 'h1' })).toBeInTheDocument()
   })
 })
