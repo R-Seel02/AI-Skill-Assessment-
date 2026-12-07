@@ -44,12 +44,16 @@ If university policy blocks that, run each script as `powershell -ExecutionPolic
 | Python 3.11 | `py -3.11 --version` | [python.org](https://www.python.org/downloads/windows/); tick "Add python.exe to PATH" |
 | NVIDIA driver | `nvidia-smi` | Usually installed by whoever set up the VM; the L4 uses NVIDIA's data-center driver |
 
-Then clone the repo:
+After installing Git or Python, **close and reopen PowerShell**: a window opened before the install cannot see the new commands.
+
+Then clone the repo. Until PR #3 is merged, the scripts exist only on its branch:
 
 ```powershell
-git clone https://github.com/R-Seel02/AI-Skill-Assessment-.git
+git clone -b 39-l4-serving-and-fermat-baseline https://github.com/R-Seel02/AI-Skill-Assessment-.git
 cd AI-Skill-Assessment-
 ```
+
+Already cloned `main`? Run `git checkout 39-l4-serving-and-fermat-baseline` instead. Run `git pull` before each session to pick up fixes.
 
 ## 1. Check the GPU
 
