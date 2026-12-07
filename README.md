@@ -20,7 +20,7 @@ tests/      Frontend tests (Vitest + Testing Library)
 ml/         Python ML pipeline: de-identification, labeling, training, evaluation
   src/skill_assessment/
     eval/     Benchmarks for the model (FERMAT baseline)
-  serving/    Scripts to download and serve the LLM on the L4 VM
+  serving/    PowerShell scripts to install, download and serve the LLM on the L4 VM (Windows)
   tests/
 docs/       Technical docs that live with the code
 data/       Local-only datasets. Git-ignored except its README; never commit student data

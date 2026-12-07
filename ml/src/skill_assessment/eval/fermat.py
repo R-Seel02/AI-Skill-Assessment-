@@ -23,7 +23,8 @@ Read the summary with care: most FERMAT items contain a real error, so a model t
 answers "error" already scores high raw accuracy. Balanced accuracy and specificity are the
 numbers that show whether the model is actually checking the work.
 
-Usage (on the VM, with the server running; see docs/l4-serving.md):
+Usage (on the VM, in PowerShell from the ml folder, with the server running; see
+docs/l4-serving.md):
     python -m skill_assessment.eval.fermat run --limit 100
     python -m skill_assessment.eval.fermat run --limit 100 --thinking on
     python -m skill_assessment.eval.fermat summarize --out <run dir>
@@ -657,7 +658,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not client.health():
         print(
             f"No healthy server at {args.base_url}. Start it with "
-            "`bash ml/serving/start_server.sh` and wait for /health to return ok.",
+            "`.\\ml\\serving\\start_server.ps1` and wait for /health to return ok.",
             file=sys.stderr,
         )
         return 1
