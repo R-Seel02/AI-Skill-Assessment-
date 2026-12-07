@@ -12,7 +12,7 @@ CUDA 13.5 build, 12.x gets the CUDA 12.4 build. Override with -Cuda 12.4 or -Cud
 
 Usage (PowerShell, from the repo root):
   .\ml\serving\install_llama_cpp.ps1
-  .\ml\serving\install_llama_cpp.ps1 -Tag b7400      # a specific release instead of the latest
+  .\ml\serving\install_llama_cpp.ps1 -Tag b13053     # a specific build instead of the latest
   .\ml\serving\install_llama_cpp.ps1 -Cuda 12.4
 
 Stop llama-server before re-running this to upgrade: Windows will not overwrite a running .exe.
@@ -53,23 +53,67 @@ if ($Cuda -ne '12.4' -and $Cuda -ne '13.5') {
 }
 
 # ---- Find the release ------------------------------------------------------------------
-if ($Tag -eq 'latest') {
-    $apiUrl = 'https://api.github.com/repos/ggml-org/llama.cpp/releases/latest'
-} else {
-    $apiUrl = "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/$Tag"
+# llama.cpp publishes two kinds of release:
+#   numbered builds (b13053, ...)    carry the zips, but are marked pre-release
+#   versions (v1.1.1, ...)           carry no zips, only nightly-tag.txt naming their build
+# GitHub's "latest" skips pre-releases, so it returns a version; follow its pointer to the build.
+$ApiBase = 'https://api.github.com/repos/ggml-org/llama.cpp/releases'
+
+function Get-Release([string]$Url) {
+    # -UserAgent, not -Headers: Windows PowerShell 5.1 refuses to set User-Agent through -Headers.
+    return Invoke-RestMethod -Uri $Url -UserAgent 'evergrow-setup' -UseBasicParsing
 }
-# -UserAgent, not -Headers: Windows PowerShell 5.1 refuses to set User-Agent through -Headers.
-$release = Invoke-RestMethod -Uri $apiUrl -UserAgent 'evergrow-setup' -UseBasicParsing
-$tagName = $release.tag_name
-$wanted = @("llama-$tagName-bin-win-cuda-$Cuda-x64.zip", "cudart-llama-bin-win-cuda-$Cuda-x64.zip")
-$assets = @()
-foreach ($name in $wanted) {
-    $asset = $release.assets | Where-Object { $_.name -eq $name } | Select-Object -First 1
-    if (-not $asset) {
-        Stop-WithError "Release $tagName has no $name. Pick an older release with -Tag (see https://github.com/ggml-org/llama.cpp/releases)."
+
+# The two zips for $Cuda in this release, or $null if either is missing.
+function Get-WantedAssets($Rel) {
+    $names = @("llama-$($Rel.tag_name)-bin-win-cuda-$Cuda-x64.zip", "cudart-llama-bin-win-cuda-$Cuda-x64.zip")
+    $found = @()
+    foreach ($name in $names) {
+        $asset = $Rel.assets | Where-Object { $_.name -eq $name } | Select-Object -First 1
+        if (-not $asset) { return $null }
+        $found += $asset
     }
-    $assets += $asset
+    return ,$found
 }
+
+# A version release -> the build release it points to. Any other release is returned as-is.
+function Resolve-BuildRelease($Rel) {
+    $pointer = $Rel.assets | Where-Object { $_.name -eq 'nightly-tag.txt' } | Select-Object -First 1
+    if (-not $pointer) { return $Rel }
+    $pointerFile = Join-Path $env:TEMP 'llama-cpp-nightly-tag.txt'
+    Invoke-WebRequest -Uri $pointer.browser_download_url -OutFile $pointerFile -UserAgent 'evergrow-setup' -UseBasicParsing
+    $buildTag = (Get-Content -Raw -Path $pointerFile).Trim()
+    Remove-Item -Force $pointerFile
+    Write-Host "llama.cpp $($Rel.tag_name) is build $buildTag."
+    return Get-Release "$ApiBase/tags/$buildTag"
+}
+
+if ($Tag -eq 'latest') {
+    $release = Get-Release "$ApiBase/latest"
+} else {
+    $release = Get-Release "$ApiBase/tags/$Tag"
+}
+$release = Resolve-BuildRelease $release
+$assets = Get-WantedAssets $release
+
+if (-not $assets -and $Tag -eq 'latest') {
+    Write-Host "Build $($release.tag_name) has no Windows CUDA $Cuda zips; looking for the newest build that does..."
+    $recent = Get-Release ($ApiBase + '?per_page=30')
+    foreach ($candidate in $recent) {
+        $candidateAssets = Get-WantedAssets $candidate
+        if ($candidateAssets) {
+            $release = $candidate
+            $assets = $candidateAssets
+            break
+        }
+    }
+}
+if (-not $assets) {
+    Stop-WithError ("No Windows CUDA $Cuda zips found in llama.cpp release $($release.tag_name). " +
+        'Pass a build that has them, e.g. -Tag b13053, or download them by hand from https://github.com/ggml-org/llama.cpp/releases')
+}
+$tagName = $release.tag_name
+Write-Host "Using llama.cpp build $tagName."
 
 # ---- Download and unzip ----------------------------------------------------------------
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null

@@ -71,7 +71,7 @@ Check three things in the output:
 
 This downloads the official prebuilt Windows CUDA release of llama.cpp from GitHub. It picks the CUDA 12.4 or 13.5 build to match the "CUDA Version" that `nvidia-smi` reports, and unzips it with its CUDA runtime DLLs into `%USERPROFILE%\llama.cpp`. No Visual Studio or CUDA Toolkit is needed.
 
-- **Options:** `-Tag b7400` pins a specific release. `-Cuda 12.4` forces a build.
+- **Options:** `-Tag b13053` pins a specific build. `-Cuda 12.4` forces a build.
 - **Missing DLL error:** if the script ends with an error about `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Microsoft Visual C++ Redistributable (x64) and re-run.
 
 ## 3. Set up the Python environment
