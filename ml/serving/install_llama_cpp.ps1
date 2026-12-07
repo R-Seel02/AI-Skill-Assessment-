@@ -85,7 +85,13 @@ function Resolve-BuildRelease($Rel) {
     $buildTag = (Get-Content -Raw -Path $pointerFile).Trim()
     Remove-Item -Force $pointerFile
     Write-Host "llama.cpp $($Rel.tag_name) is build $buildTag."
-    return Get-Release "$ApiBase/tags/$buildTag"
+    try {
+        return Get-Release "$ApiBase/tags/$buildTag"
+    } catch {
+        # Seen in practice: the pointer names a build whose release page does not exist (404).
+        Write-Host "No release page for build $buildTag; will search recent builds instead."
+        return $Rel
+    }
 }
 
 if ($Tag -eq 'latest') {
