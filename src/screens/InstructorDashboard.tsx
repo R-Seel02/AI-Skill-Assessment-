@@ -236,7 +236,7 @@ function DashboardView({ data, cols, setCols }: { data: DashboardData; cols: Hea
                       <p className="text-slate-700 tabular-nums">
                         {m.students} students · {pct}%
                       </p>
-                      <p className={cn('mt-1 flex items-center gap-0.5 font-medium md:justify-end', m.trend === 'up' ? 'text-amber-700' : m.trend === 'down' ? 'text-emerald-700' : 'text-slate-400')}>
+                      <p className={cn('mt-1 flex items-center gap-0.5 font-medium md:justify-end', m.trend === 'up' ? 'text-amber-700' : m.trend === 'down' ? 'text-teal-700' : 'text-slate-400')}>
                         <TrendIcon className="size-3.5" /> {m.delta}
                       </p>
                     </div>
@@ -405,7 +405,7 @@ function StackedBar({ shares, small }: { shares: Shares; small?: boolean }) {
 function Trend({ delta }: { delta: number }) {
   const Icon = delta > 0 ? ArrowUpRight : delta < 0 ? ArrowDownRight : Minus
   return (
-    <span className={cn('flex items-center gap-0.5 text-xs font-medium md:justify-end', delta > 0 ? 'text-emerald-700' : delta < 0 ? 'text-amber-700' : 'text-slate-400')}>
+    <span className={cn('flex items-center gap-0.5 text-xs font-medium md:justify-end', delta > 0 ? 'text-teal-700' : delta < 0 ? 'text-amber-700' : 'text-slate-400')}>
       <Icon className="size-3.5" />
       {delta > 0 ? '+' : ''}
       {delta}% wk
@@ -432,7 +432,7 @@ function Kpi({ label, value, meta, good, warn }: { label: string; value: string;
     <Card className="p-5">
       <p className="text-sm text-slate-500">{label}</p>
       <p className={cn('mt-2 text-2xl font-semibold tracking-tight tabular-nums', warn ? 'text-amber-700' : 'text-slate-900')}>{value}</p>
-      <p className={cn('mt-1 text-xs', good ? 'font-medium text-emerald-700' : 'text-slate-500')}>{meta}</p>
+      <p className={cn('mt-1 text-xs', good ? 'font-medium text-teal-700' : 'text-slate-500')}>{meta}</p>
     </Card>
   )
 }

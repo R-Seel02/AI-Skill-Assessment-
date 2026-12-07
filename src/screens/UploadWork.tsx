@@ -160,7 +160,7 @@ function UploadView({ problem }: { problem: Problem }) {
           <Badge tone={problem.dueSoon ? 'warning' : 'slate'}>{problem.due}</Badge>
         </div>
         <h1 className="mt-3 text-[28px] font-semibold tracking-tight text-slate-900">Submit your work</h1>
-        <p className="mt-1 text-slate-500">Upload a photo of your handwritten or digital homework. Show every step; MathDx checks each line.</p>
+        <p className="mt-1 text-slate-500">Upload a photo of your handwritten or digital homework. Show every step; Evergrow checks each line.</p>
       </div>
 
       <Card className="mt-6 flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
@@ -239,7 +239,7 @@ function UploadView({ problem }: { problem: Problem }) {
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-medium text-slate-800">{f.name}</p>
                         {f.progress >= 100 ? (
-                          <span className="flex items-center gap-1 text-xs font-medium text-emerald-700">
+                          <span className="flex items-center gap-1 text-xs font-medium text-teal-700">
                             <CheckCircle2 className="size-3.5" /> Ready
                           </span>
                         ) : (

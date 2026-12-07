@@ -1,6 +1,6 @@
 import katex from 'katex'
 import { AlertTriangle, Loader2, LogOut, Moon, Sun } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { navigate } from '../router'
 import { useSession } from '../session'
@@ -50,7 +50,7 @@ const buttonVariants: Record<ButtonVariant, string> = {
     'border border-slate-200 bg-white text-slate-700 shadow-sm shadow-slate-900/[0.03] hover:border-slate-300 hover:bg-slate-50 disabled:text-slate-400',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:text-slate-300',
   success:
-    'bg-emerald-600 text-white shadow-sm shadow-emerald-900/10 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-slate-200 disabled:text-slate-400',
+    'bg-teal-600 text-white shadow-sm shadow-teal-900/10 hover:bg-teal-700 active:bg-teal-800 disabled:bg-slate-200 disabled:text-slate-400',
   warning:
     'bg-amber-500 text-white shadow-sm shadow-amber-900/10 hover:bg-amber-600 active:bg-amber-700 disabled:bg-slate-200 disabled:text-slate-400',
   'warning-outline':
@@ -92,7 +92,7 @@ export type Tone = 'brand' | 'slate' | 'success' | 'warning' | 'danger' | 'viole
 const badgeTones: Record<Tone, string> = {
   brand: 'bg-brand-50 text-brand-700 ring-brand-200/70',
   slate: 'bg-slate-100 text-slate-600 ring-slate-200',
-  success: 'bg-emerald-50 text-emerald-700 ring-emerald-200/80',
+  success: 'bg-teal-50 text-teal-700 ring-teal-200/80',
   warning: 'bg-amber-50 text-amber-800 ring-amber-200',
   danger: 'bg-rose-50 text-rose-700 ring-rose-200',
   violet: 'bg-violet-50 text-violet-700 ring-violet-200',
@@ -114,7 +114,7 @@ export function Tex({ children, display = false, className }: { children: string
 }
 
 export function ProgressBar({ value, tone = 'brand', className }: { value: number; tone?: 'brand' | 'success' | 'warning'; className?: string }) {
-  const fill = tone === 'success' ? 'bg-emerald-500' : tone === 'warning' ? 'bg-amber-400' : 'bg-brand-600'
+  const fill = tone === 'success' ? 'bg-teal-500' : tone === 'warning' ? 'bg-amber-400' : 'bg-brand-600'
   return (
     <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-slate-100', className)}>
       <div className={cn('h-full rounded-full transition-[width] duration-300', fill)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
@@ -140,17 +140,26 @@ export function CircularProgress({ value, size = 120, stroke = 10, label, sublab
 }
 
 export function Logo({ className }: { className?: string }) {
+  // Unique per instance: a shell can render the logo twice, and a gradient defined inside a hidden copy would not paint.
+  const gradientId = useId()
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
-      <div className="relative grid size-8 place-items-center rounded-[10px] bg-brand-600 shadow-sm shadow-brand-900/20">
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" aria-hidden>
-          <path d="M5 13.5l3.2 3.2L13 9" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M14.5 17.5h4.5M16.75 15.25v4.5" stroke="#c0d5fd" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="17" cy="6.5" r="1.6" fill="#c0d5fd" />
-        </svg>
-      </div>
+      <svg viewBox="0 0 64 64" className="size-8 shrink-0 drop-shadow-sm" aria-hidden>
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#2fb57a" />
+            <stop offset="1" stopColor="#137049" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="19" fill={`url(#${gradientId})`} />
+        <path d="M31 50.5C30.7 42.5 31.4 36.5 34.6 30.2" fill="none" stroke="white" strokeWidth="4.2" strokeLinecap="round" />
+        <path d="M33.2 31.5C33.6 22 40 16 49.5 15C49.8 25.5 43 31.6 33.2 31.5Z" fill="white" />
+        <path d="M31.2 41.5C30.4 34.6 25.2 30 16.5 30C16.4 37.4 22.4 41.8 31.2 41.5Z" fill="#bdeccf" />
+        <circle cx="18.5" cy="17.5" r="2.6" fill="#b9f2d3" />
+        <path d="M44 46.5h7.5M47.75 42.75v7.5" stroke="#b9f2d3" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
       <span className="text-[17px] font-semibold tracking-tight text-slate-900">
-        Math<span className="text-brand-600">Dx</span>
+        Ever<span className="text-brand-600">grow</span>
       </span>
     </div>
   )

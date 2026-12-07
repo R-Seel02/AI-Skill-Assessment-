@@ -54,7 +54,7 @@ export const lectures: Lecture[] = [
   { id: 'H4', title: 'Inequalities practice sheet', kind: 'Handout' },
 ]
 
-/** CLOs exactly as written in the uploaded syllabus. MathDx never generates or rewords these. */
+/** CLOs exactly as written in the uploaded syllabus. Evergrow never generates or rewords these. */
 export const clos: Clo[] = [
   { id: 'c1', code: 'CLO 1', text: 'Solve linear equations and inequalities in one variable.', source: 'Syllabus p. 2' },
   { id: 'c2', code: 'CLO 2', text: 'Simplify algebraic expressions using the properties of real numbers and the rules of exponents.', source: 'Syllabus p. 2' },
@@ -274,7 +274,7 @@ export function guessCategory(name: string): DocumentCategory {
 export const studentNotifications: AppNotification[] = [
   { id: 'n-s1', kind: 'feedback', title: 'Your feedback is ready', body: 'Problem Set 4 · Problem 4: 3 of 5 steps valid. See where your work first went off track.', when: '12 min ago', read: false, target: { name: 'report', reportId: 'rep-p4' } },
   { id: 'n-s2', kind: 'due', title: 'Problem Set 4 is due tomorrow', body: '1 problem left. Due tomorrow at 11:59 PM.', when: '2 hr ago', read: false, target: { name: 'upload', assignmentId: 'ps4', problemId: 'p4' } },
-  { id: 'n-s3', kind: 'review', title: 'Quiz 2 Prep is with your instructor', body: 'MathDx was not sure about one step, so your instructor will check it before it counts toward your progress.', when: 'Yesterday', read: true, target: { name: 'student-dashboard' } },
+  { id: 'n-s3', kind: 'review', title: 'Quiz 2 Prep is with your instructor', body: 'Evergrow was not sure about one step, so your instructor will check it before it counts toward your progress.', when: 'Yesterday', read: true, target: { name: 'student-dashboard' } },
 ]
 
 export const instructorNotifications: AppNotification[] = [

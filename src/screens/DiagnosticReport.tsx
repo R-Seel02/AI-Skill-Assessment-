@@ -202,7 +202,7 @@ function ReportView({ report, onChange }: { report: Report; onChange: (r: Report
                     </p>
                     <Tex className="mt-1 block text-lg text-slate-900">{s.tex}</Tex>
                   </div>
-                  <p className={cn('hidden max-w-[220px] text-right text-xs sm:block', final ? 'text-slate-500' : 'text-emerald-700')}>{s.note}</p>
+                  <p className={cn('hidden max-w-[220px] text-right text-xs sm:block', final ? 'text-slate-500' : 'text-teal-700')}>{s.note}</p>
                 </li>
               )
             })}
@@ -288,14 +288,14 @@ function StepIcon({ kind }: { kind: 'check' | 'error' | 'carry' }) {
       </span>
     )
   return (
-    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
+    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-teal-500 text-white">
       <Check className="size-4" strokeWidth={2.75} />
     </span>
   )
 }
 
 function Summary({ tone, value, label }: { tone: 'success' | 'warning'; value: React.ReactNode; label: React.ReactNode }) {
-  const styles = { success: 'border-emerald-200 bg-emerald-50/70 text-emerald-800', warning: 'border-amber-200 bg-amber-50/70 text-amber-800' }
+  const styles = { success: 'border-teal-200 bg-teal-50/70 text-teal-800', warning: 'border-amber-200 bg-amber-50/70 text-amber-800' }
   return (
     <div className={cn('rounded-2xl border px-5 py-4', styles[tone])}>
       <p className="text-xl font-semibold tracking-tight">{value}</p>

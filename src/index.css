@@ -6,20 +6,20 @@
   --font-hand: 'Caveat', 'Comic Sans MS', cursive;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Primary "trust" blue */
-  --color-brand-50: #eff5ff;
-  --color-brand-100: #dce8fe;
-  --color-brand-200: #c0d5fd;
-  --color-brand-300: #94b8fb;
-  --color-brand-400: #6191f7;
-  --color-brand-500: #3c6cf1;
-  --color-brand-600: #2650e4;
-  --color-brand-700: #1e3fcc;
-  --color-brand-800: #1f36a5;
-  --color-brand-900: #1f3382;
-  --color-brand-950: #172050;
+  /* Primary Evergrow green */
+  --color-brand-50: #effaf4;
+  --color-brand-100: #d7f2e3;
+  --color-brand-200: #b2e5ca;
+  --color-brand-300: #7fd0a7;
+  --color-brand-400: #49b682;
+  --color-brand-500: #259a66;
+  --color-brand-600: #1a8a5a;
+  --color-brand-700: #156c48;
+  --color-brand-800: #14563b;
+  --color-brand-900: #124732;
+  --color-brand-950: #07281b;
 
-  --color-canvas: #f5f7fa;
+  --color-canvas: #f4f7f5;
 
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.05);
   --shadow-raised: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.05);
@@ -92,14 +92,14 @@
   --color-slate-900: #eef2f7;
   --color-slate-950: #f8fafc;
 
-  --color-brand-50: #16203d;
-  --color-brand-100: #1b2950;
-  --color-brand-200: #2a3f78;
-  --color-brand-300: #5b80e8;
-  --color-brand-700: #8fb0fb;
-  --color-brand-800: #b3c9fd;
-  --color-brand-900: #c9d8fe;
-  --color-brand-950: #e3ecff;
+  --color-brand-50: #0d2419;
+  --color-brand-100: #11301f;
+  --color-brand-200: #1a4a32;
+  --color-brand-300: #3f9c6c;
+  --color-brand-700: #6fd6a1;
+  --color-brand-800: #a3e8c3;
+  --color-brand-900: #c4f0d8;
+  --color-brand-950: #e3f8ec;
 
   --color-amber-50: #271d0b;
   --color-amber-100: #38290d;
@@ -109,12 +109,12 @@
   --color-amber-800: #fcd34d;
   --color-amber-900: #fde68a;
 
-  --color-emerald-50: #0c2820;
-  --color-emerald-100: #10372b;
-  --color-emerald-200: #18513f;
-  --color-emerald-700: #34d399;
-  --color-emerald-800: #6ee7b7;
-  --color-emerald-900: #a7f3d0;
+  --color-teal-50: #0a2626;
+  --color-teal-100: #0e3533;
+  --color-teal-200: #154e4a;
+  --color-teal-700: #2dd4bf;
+  --color-teal-800: #5eead4;
+  --color-teal-900: #99f6e4;
 
   --color-violet-50: #211a3b;
   --color-violet-100: #2c2250;
@@ -153,14 +153,14 @@
 
 /* Accent text needs more contrast on dark surfaces */
 .dark .text-brand-600 {
-  color: #7ea2fa;
+  color: #5fd39a;
 }
 
 /* Keep solid button hover/press states dark, since their text is white */
-.dark .hover\:bg-brand-700:hover { background-color: #1e3fcc; }
-.dark .active\:bg-brand-800:active { background-color: #1f36a5; }
-.dark .hover\:bg-emerald-700:hover { background-color: #047857; }
-.dark .active\:bg-emerald-800:active { background-color: #065f46; }
+.dark .hover\:bg-brand-700:hover { background-color: #156c48; }
+.dark .active\:bg-brand-800:active { background-color: #14563b; }
+.dark .hover\:bg-teal-700:hover { background-color: #0f766e; }
+.dark .active\:bg-teal-800:active { background-color: #115e59; }
 .dark .active\:bg-amber-700:active { background-color: #b45309; }
 
 /* Dark chips, toasts and overlays stay dark */
@@ -179,7 +179,7 @@
   --color-slate-700: #334155;
   --color-slate-800: #1e293b;
   --color-slate-900: #0f172a;
-  --color-brand-300: #94b8fb;
+  --color-brand-300: #7fd0a7;
 }
 .dark .theme-fixed .bg-slate-900 { background-color: #0f172a; }
 

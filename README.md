@@ -57,24 +57,24 @@ npm run preview    # serve the production build locally
 
 ## Frontend
 
-The frontend is **MathDx**: all 11 screens from the mockup, for students and instructors. It runs entirely on synthetic demo data until the back end is ready.
+The frontend is **Evergrow** (formerly MathDx): all 11 screens from the mockup, for students and instructors. It runs entirely on synthetic demo data until the back end is ready.
 
 ### Try it
 
-Run `npm run dev`, open the app, and choose **Continue as a student** or **Continue as an instructor** on the sign-in page. While the app runs on demo data, a dark switcher at the bottom of the page jumps between the 11 screens and signs in with the right role for each one. On the upload page, the sample links show the three paths a photo can take: a normal diagnosis, a low-confidence one held for instructor review, and a photo from another course that stops the pipeline.
+Run `npm run dev`, open the app, and choose **Continue as a student** or **Continue as an instructor** on the sign-in page. Every screen is reached through the app's own navigation. For presentations, open the app with `?demo=1` in the URL (for example `http://localhost:5173/?demo=1`) to show a dark switcher at the bottom of the page that jumps between the 11 screens and signs in with the right role for each one; without the flag it stays hidden. On the upload page, the sample links show the three paths a photo can take: a normal diagnosis, a low-confidence one held for instructor review, and a photo from another course that stops the pipeline.
 
 ### Code map
 
 ```
 src/api/types.ts        Every data shape the screens use (mirrors the REST/JSON contract)
-src/api/client.ts       MathDxApi interface: one method per back-end endpoint, documented
+src/api/client.ts       EvergrowApi interface: one method per back-end endpoint, documented
 src/api/mock/           In-memory mock of that API, with synthetic fixtures
 src/api/index.ts        Picks which implementation the app uses
 src/router.ts           Hash routes (see below)
 src/session.ts          Signed-in user and instructor workspace contexts
 src/providers.tsx       Providers for those contexts
 src/screens/            One file per screen
-src/components/         Shells, the demo switcher and shared UI (ui.tsx)
+src/components/         Shells, the demo switcher (?demo=1 only) and shared UI (ui.tsx)
 src/lib/                Mastery rules (mastery.ts) and data-loading hooks (useApi.ts)
 ```
 
@@ -103,8 +103,8 @@ Signed-out visitors go to sign in. A user who opens the other role's page is sen
 
 ### Plugging in the back end
 
-1. Write `src/api/http.ts` exporting an object that implements `MathDxApi` with `fetch` calls. Each method in `src/api/client.ts` names its endpoint and payload. Set `isMock: false`.
-2. In `src/api/index.ts`, change `export const api: MathDxApi = mockApi` to use it.
+1. Write `src/api/http.ts` exporting an object that implements `EvergrowApi` with `fetch` calls. Each method in `src/api/client.ts` names its endpoint and payload. Set `isMock: false`.
+2. In `src/api/index.ts`, change `export const api: EvergrowApi = mockApi` to use it.
 3. Add any variable it reads (for example `VITE_API_BASE_URL`) to `.env.example`.
 
 With `isMock: false`, the demo switcher, demo role buttons and sample photos disappear, and sign-in shows a single university sign-in link. Long-running work (the submission pipeline and the course scan) is polled, so the back end only needs status endpoints, not websockets. The mock's tests in `tests/mockApi.test.ts` describe the behaviour the screens expect.

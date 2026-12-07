@@ -85,7 +85,7 @@ export function HandwrittenWork({ prompt, lines, label = '4)', author = 'Maya R.
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[3px]">
             <div className="absolute inset-0 bg-brand-500/[0.04]" />
             <div className="absolute inset-x-0 h-14 -translate-y-1/2 animate-scan bg-gradient-to-b from-transparent via-brand-400/25 to-transparent">
-              <div className="absolute inset-x-0 top-1/2 h-px bg-brand-500/80 shadow-[0_0_12px_2px_rgb(60_108_241/0.6)]" />
+              <div className="absolute inset-x-0 top-1/2 h-px bg-brand-500/80 shadow-[0_0_12px_2px_rgb(37_154_102/0.6)]" />
             </div>
           </div>
         )}
@@ -98,7 +98,7 @@ function Mark({ kind, y }: { kind: LineMark; y: number }) {
   if (kind === 'check') {
     return (
       <g transform={`translate(40 ${y})`}>
-        <circle r="11" fill="#10b981" />
+        <circle r="11" fill="#14b8a6" />
         <path d="M -5 0 l 3.5 3.5 l 6.5 -7" stroke="white" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     )
