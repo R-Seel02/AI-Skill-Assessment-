@@ -45,6 +45,22 @@ if (-not (Get-Command hf -ErrorAction SilentlyContinue)) {
 
 New-Item -ItemType Directory -Force -Path $TargetDir | Out-Null
 
+# Already downloaded? Exact sizes from the Hugging Face file listing (main, Dec 2026).
+# Without this, a re-run fails the free-space check below because the files themselves fill the disk.
+$expected = @{ $ModelFile = 17730509792; $MmprojFile = 899283680 }
+$complete = $true
+foreach ($name in $expected.Keys) {
+    $path = Join-Path $TargetDir $name
+    if (-not (Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -ne $expected[$name]) {
+        $complete = $false
+    }
+}
+if ($complete -and $Revision -eq 'main') {
+    Write-Host "Both files are already in $TargetDir with the expected sizes; nothing to download."
+    Write-Host 'Next: .\ml\serving\start_server.ps1'
+    exit 0
+}
+
 # Rough free-space check: the download needs about 19 GB.
 $drive = New-Object System.IO.DriveInfo ([System.IO.Path]::GetPathRoot($TargetDir))
 $freeGb = [math]::Floor($drive.AvailableFreeSpace / 1GB)
