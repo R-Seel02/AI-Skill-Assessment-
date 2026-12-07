@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { api } from './api'
 import { PrototypeNav } from './components/PrototypeNav'
 import { Async } from './components/ui'
+import { isDemoMode } from './lib/demo'
 import { useApi } from './lib/useApi'
 import { homeFor, navigate, parseHash, roleOf, useHash, type Route } from './router'
 import { Analyzing } from './screens/Analyzing'
@@ -52,7 +53,8 @@ function Routes() {
   return (
     <>
       <Screen route={route} />
-      {api.isMock && <PrototypeNav current={route.name} />}
+      {/* Presentation-only screen switcher: hidden unless the URL has ?demo=1. */}
+      {api.isMock && isDemoMode() && <PrototypeNav current={route.name} />}
     </>
   )
 }

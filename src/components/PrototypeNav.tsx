@@ -48,7 +48,8 @@ async function demoRoute(id: (typeof SCREENS)[number]['id']): Promise<Route> {
 
 /**
  * Floating switcher for jumping between the mockup screens while the app runs on mock
- * data. It signs in with the right role for each screen. Hidden once a real API is used.
+ * data. It signs in with the right role for each screen. Shown only with `?demo=1` in the
+ * URL (see lib/demo.ts), and never once a real API is used.
  */
 export function PrototypeNav({ current }: { current: RouteName }) {
   const { session, signIn } = useSession()

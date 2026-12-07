@@ -61,7 +61,7 @@ The frontend is **Evergrow** (formerly MathDx): all 11 screens from the mockup, 
 
 ### Try it
 
-Run `npm run dev`, open the app, and choose **Continue as a student** or **Continue as an instructor** on the sign-in page. While the app runs on demo data, a dark switcher at the bottom of the page jumps between the 11 screens and signs in with the right role for each one. On the upload page, the sample links show the three paths a photo can take: a normal diagnosis, a low-confidence one held for instructor review, and a photo from another course that stops the pipeline.
+Run `npm run dev`, open the app, and choose **Continue as a student** or **Continue as an instructor** on the sign-in page. Every screen is reached through the app's own navigation. For presentations, open the app with `?demo=1` in the URL (for example `http://localhost:5173/?demo=1`) to show a dark switcher at the bottom of the page that jumps between the 11 screens and signs in with the right role for each one; without the flag it stays hidden. On the upload page, the sample links show the three paths a photo can take: a normal diagnosis, a low-confidence one held for instructor review, and a photo from another course that stops the pipeline.
 
 ### Code map
 
@@ -74,7 +74,7 @@ src/router.ts           Hash routes (see below)
 src/session.ts          Signed-in user and instructor workspace contexts
 src/providers.tsx       Providers for those contexts
 src/screens/            One file per screen
-src/components/         Shells, the demo switcher and shared UI (ui.tsx)
+src/components/         Shells, the demo switcher (?demo=1 only) and shared UI (ui.tsx)
 src/lib/                Mastery rules (mastery.ts) and data-loading hooks (useApi.ts)
 ```
 
