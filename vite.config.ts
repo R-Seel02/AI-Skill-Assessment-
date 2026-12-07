@@ -1,13 +1,14 @@
 /// <reference types="vitest/config" />
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   // Relative asset paths so the build works at https://<owner>.github.io/<repo>/
-  // whatever the repo is named. Switch to an absolute base ('/<repo>/') if a
-  // client-side router with deep links is added later.
+  // whatever the repo is named. The app uses hash routes (#/student/...), so
+  // deep links and refreshes work on GitHub Pages without a 404.html fallback.
   base: './',
   test: {
     environment: 'jsdom',
