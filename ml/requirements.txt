@@ -1,2 +1,6 @@
 # Runtime dependencies for the ML pipeline, pinned. Scanned by pip-audit in CI.
-# Empty for now: add packages here (e.g. transformers==x.y.z) as the pipeline is built.
+
+# FERMAT baseline (skill_assessment.eval.fermat)
+datasets==5.2.0     # loads the gated FERMAT dataset from Hugging Face; also installs the `hf` CLI
+pillow==13.0.0      # resizes handwriting photos before they are sent to the model
+requests==2.34.2    # talks to llama-server's OpenAI-compatible API

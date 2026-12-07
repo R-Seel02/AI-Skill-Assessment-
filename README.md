@@ -19,6 +19,8 @@ src/        React + TypeScript frontend (Vite), deployed to GitHub Pages
 tests/      Frontend tests (Vitest + Testing Library)
 ml/         Python ML pipeline: de-identification, labeling, training, evaluation
   src/skill_assessment/
+    eval/     Benchmarks for the model (FERMAT baseline)
+  serving/    PowerShell scripts to install, download and serve the LLM on the L4 VM (Windows)
   tests/
 docs/       Technical docs that live with the code
 data/       Local-only datasets. Git-ignored except its README; never commit student data
@@ -26,6 +28,8 @@ data/       Local-only datasets. Git-ignored except its README; never commit stu
 ```
 
 The layout is a starting skeleton; it will follow the architecture in the master design document as that is finalised.
+
+To run the model on the L4 VM and measure the untuned baseline, follow [`docs/l4-serving.md`](docs/l4-serving.md).
 
 ## Setup
 
