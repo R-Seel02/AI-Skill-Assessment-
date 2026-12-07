@@ -98,7 +98,7 @@ function ReportsView({ report }: { report: CloReport }) {
                   </td>
                   <td className="px-6 py-3.5 text-right">
                     {r.pct !== null && (
-                      <span className={cn('inline-flex items-center gap-0.5 text-xs font-medium', r.change > 0 ? 'text-emerald-700' : r.change < 0 ? 'text-amber-700' : 'text-slate-400')}>
+                      <span className={cn('inline-flex items-center gap-0.5 text-xs font-medium', r.change > 0 ? 'text-teal-700' : r.change < 0 ? 'text-amber-700' : 'text-slate-400')}>
                         {r.change > 0 ? <ArrowUpRight className="size-3.5" /> : r.change < 0 ? <ArrowDownRight className="size-3.5" /> : null}
                         {r.change > 0 ? '+' : ''}
                         {r.change}%

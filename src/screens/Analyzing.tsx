@@ -142,11 +142,11 @@ function AnalyzingView({ status, onChange }: { status: SubmissionStatus; onChang
                 const isHaltStage = halted && i === 1
                 return (
                   <li key={s.title} className="relative flex gap-4 pb-6 last:pb-0">
-                    {i < stages.length - 1 && <span className={cn('absolute top-10 bottom-1 left-[19px] w-0.5 rounded-full', i < stage && !isHaltStage ? 'bg-emerald-400' : 'bg-slate-200')} aria-hidden />}
+                    {i < stages.length - 1 && <span className={cn('absolute top-10 bottom-1 left-[19px] w-0.5 rounded-full', i < stage && !isHaltStage ? 'bg-teal-400' : 'bg-slate-200')} aria-hidden />}
                     <span
                       className={cn(
                         'relative grid size-10 shrink-0 place-items-center rounded-full ring-4 ring-white',
-                        rowState === 'done' && !isHaltStage && 'bg-emerald-500 text-white',
+                        rowState === 'done' && !isHaltStage && 'bg-teal-500 text-white',
                         isHaltStage && 'bg-rose-500 text-white',
                         rowState === 'active' && 'bg-brand-600 text-white',
                         rowState === 'waiting' && 'bg-amber-100 text-amber-700',
@@ -171,8 +171,8 @@ function AnalyzingView({ status, onChange }: { status: SubmissionStatus; onChang
 
           {showOcr && (
             <Card className={cn('animate-fade-up overflow-hidden', awaitingConfirm && 'ring-2 ring-amber-300')}>
-              <div className={cn('flex items-start gap-3 px-6 py-4', awaitingConfirm ? 'bg-amber-50' : 'bg-emerald-50/60')}>
-                <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', awaitingConfirm ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}>{awaitingConfirm ? <ScanText className="size-[18px]" /> : <CheckCircle2 className="size-[18px]" />}</span>
+              <div className={cn('flex items-start gap-3 px-6 py-4', awaitingConfirm ? 'bg-amber-50' : 'bg-teal-50/60')}>
+                <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', awaitingConfirm ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-700')}>{awaitingConfirm ? <ScanText className="size-[18px]" /> : <CheckCircle2 className="size-[18px]" />}</span>
                 <div>
                   <h2 className="font-semibold text-slate-900">{awaitingConfirm ? 'Does this match your work?' : 'Transcription confirmed'}</h2>
                   <p className="text-sm text-slate-600">{awaitingConfirm ? 'Check each line. A misread symbol can change the feedback.' : 'Thanks! We’re using this text to check your steps.'}</p>
@@ -209,8 +209,8 @@ function AnalyzingView({ status, onChange }: { status: SubmissionStatus; onChang
           )}
 
           {complete && !pending && status.result && (
-            <Card className="flex animate-fade-up flex-col items-start gap-4 border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-6 sm:flex-row sm:items-center">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-500 text-white">
+            <Card className="flex animate-fade-up flex-col items-start gap-4 border-teal-200 bg-gradient-to-br from-teal-50 to-white p-6 sm:flex-row sm:items-center">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-teal-500 text-white">
                 <CheckCircle2 className="size-6" />
               </span>
               <div className="flex-1">

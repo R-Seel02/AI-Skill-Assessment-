@@ -108,8 +108,8 @@ function SetupWizard({ course: draft, onApproved }: { course: Course; onApproved
         {steps.map((s, i) => {
           const state = i < stepIndex || approved ? 'done' : i === stepIndex ? 'active' : 'todo'
           return (
-            <li key={s.id} className={cn('flex items-center gap-3 rounded-xl border px-3 py-2.5', state === 'active' ? 'border-brand-300 bg-brand-50' : state === 'done' ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white')}>
-              <span className={cn('grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold', state === 'done' ? 'bg-emerald-500 text-white' : state === 'active' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500')}>
+            <li key={s.id} className={cn('flex items-center gap-3 rounded-xl border px-3 py-2.5', state === 'active' ? 'border-brand-300 bg-brand-50' : state === 'done' ? 'border-teal-200 bg-teal-50/50' : 'border-slate-200 bg-white')}>
+              <span className={cn('grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold', state === 'done' ? 'bg-teal-500 text-white' : state === 'active' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500')}>
                 {state === 'done' ? <Check className="size-4" /> : i + 1}
               </span>
               <span className={cn('text-sm font-medium', state === 'todo' ? 'text-slate-500' : 'text-slate-900')}>{s.label}</span>
@@ -241,7 +241,7 @@ function UploadStep({ courseId, docs, setDocs, onError, onNext }: { courseId: st
         <h2 className="text-[15px] font-semibold text-slate-900">What happens next</h2>
         <ol className="mt-4 space-y-4 text-sm">
           {[
-            'MathDx reads every document and splits it by lecture and topic, remembering where each piece came from.',
+            'Evergrow reads every document and splits it by lecture and topic, remembering where each piece came from.',
             'Your CLOs are taken from the syllabus exactly as written, for you to confirm.',
             'Skills are found in each lecture and linked to a CLO. You review and edit them.',
             'Once you approve the Course Map, the course goes live on your dashboard.',
@@ -304,7 +304,7 @@ function ScanProgress({ status, onNext }: { status: ScanStatus; onNext: () => vo
             const state = i < phase ? 'done' : i === phase ? 'active' : 'todo'
             return (
               <li key={p} className="flex items-start gap-3 text-sm">
-                <span className={cn('mt-0.5 grid size-6 shrink-0 place-items-center rounded-full', state === 'done' ? 'bg-emerald-500 text-white' : state === 'active' ? 'bg-brand-600 text-white' : 'border-2 border-slate-200 bg-white')}>
+                <span className={cn('mt-0.5 grid size-6 shrink-0 place-items-center rounded-full', state === 'done' ? 'bg-teal-500 text-white' : state === 'active' ? 'bg-brand-600 text-white' : 'border-2 border-slate-200 bg-white')}>
                   {state === 'done' ? <Check className="size-3.5" /> : state === 'active' ? <Loader2 className="size-3.5 animate-spin" /> : null}
                 </span>
                 <span className={state === 'todo' ? 'text-slate-400' : 'text-slate-800'}>{p}</span>
@@ -357,7 +357,7 @@ function ClosStep({
       <div className="flex flex-wrap items-start justify-between gap-4 px-6 pt-5">
         <div>
           <h2 className="text-[15px] font-semibold text-slate-900">Confirm your Course Learning Objectives</h2>
-          <p className="mt-0.5 max-w-2xl text-sm text-slate-500">These are shown exactly as written in your syllabus. MathDx does not generate or reword CLOs. Confirm each one, or add any that are missing.</p>
+          <p className="mt-0.5 max-w-2xl text-sm text-slate-500">These are shown exactly as written in your syllabus. Evergrow does not generate or reword CLOs. Confirm each one, or add any that are missing.</p>
         </div>
         <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={noClos} onChange={(e) => setNoClos(e.target.checked)} className="size-4 accent-brand-600" />
@@ -386,7 +386,7 @@ function ClosStep({
               aria-label={`Confirm ${c.code}`}
               checked={!!confirmed[c.id]}
               onChange={(e) => setConfirmed({ ...confirmed, [c.id]: e.target.checked })}
-              className="mt-1 size-4 shrink-0 accent-emerald-600"
+              className="mt-1 size-4 shrink-0 accent-teal-600"
             />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -397,7 +397,7 @@ function ClosStep({
               </div>
               <p className="mt-1.5 text-[15px] text-slate-900">{c.text}</p>
             </div>
-            {confirmed[c.id] && <span className="shrink-0 text-xs font-medium text-emerald-700">Confirmed</span>}
+            {confirmed[c.id] && <span className="shrink-0 text-xs font-medium text-teal-700">Confirmed</span>}
           </li>
         ))}
       </ul>
@@ -671,10 +671,10 @@ function ApproveStep({ course, clos, skills, approved, onBack, onApprove, onDash
         )}
       </Card>
 
-      <Card className={cn('h-fit p-6', approved && 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-white')}>
+      <Card className={cn('h-fit p-6', approved && 'border-teal-200 bg-gradient-to-br from-teal-50 to-white')}>
         {approved ? (
           <>
-            <span className="grid size-11 place-items-center rounded-xl bg-emerald-500 text-white">
+            <span className="grid size-11 place-items-center rounded-xl bg-teal-500 text-white">
               <CheckCircle2 className="size-6" />
             </span>
             <h2 className="mt-4 text-lg font-semibold text-slate-900">Course Map approved</h2>

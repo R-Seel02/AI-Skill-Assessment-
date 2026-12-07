@@ -89,7 +89,7 @@ function QueueView({ courseId, queue, onChange }: { courseId: string; queue: Rev
 
       {!item && (
         <Card className="mt-6 flex flex-col items-center px-6 py-16 text-center">
-          <span className="grid size-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
+          <span className="grid size-12 place-items-center rounded-2xl bg-teal-50 text-teal-600">
             <Check className="size-6" />
           </span>
           <h2 className="mt-4 text-lg font-semibold text-slate-900">All caught up</h2>
@@ -143,7 +143,7 @@ function QueueView({ courseId, queue, onChange }: { courseId: string; queue: Rev
 
       {toast && (
         <div role="status" className="fixed top-24 right-6 z-50 flex animate-fade-up items-center gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-float">
-          <span className={cn('grid size-6 place-items-center rounded-full', toast.kind === 'approved' ? 'bg-emerald-500' : 'bg-amber-500')}>
+          <span className={cn('grid size-6 place-items-center rounded-full', toast.kind === 'approved' ? 'bg-teal-500' : 'bg-amber-500')}>
             {toast.kind === 'approved' ? <Check className="size-3.5" /> : <PenLine className="size-3.5" />}
           </span>
           {toast.token} {toast.kind === 'approved' ? 'approved, released to student, now counts toward mastery' : 'corrected, released to student, label saved'}
@@ -191,8 +191,8 @@ function ProposedDiagnosis({ item, courseMap, threshold }: { item: ReviewItem; c
             <p className="text-xs font-medium text-amber-700">Student wrote</p>
             <Tex className="mt-1 block text-lg text-slate-900">{item.latex[item.flaggedStep]}</Tex>
           </div>
-          <div className="rounded-xl bg-emerald-50/60 px-4 py-3 ring-1 ring-emerald-200">
-            <p className="text-xs font-medium text-emerald-700">Expected (SymPy check)</p>
+          <div className="rounded-xl bg-teal-50/60 px-4 py-3 ring-1 ring-teal-200">
+            <p className="text-xs font-medium text-teal-700">Expected (SymPy check)</p>
             <Tex className="mt-1 block text-lg text-slate-900">{item.expected}</Tex>
           </div>
         </div>

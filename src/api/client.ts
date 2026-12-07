@@ -29,7 +29,7 @@ import type {
  * `./mock` can be replaced by one that calls the FastAPI back end without
  * touching any screen. Each method notes the REST endpoint it is expected to map to.
  */
-export interface MathDxApi {
+export interface EvergrowApi {
   /** True while the app is running on mock data. Shows the demo navigator. */
   readonly isMock: boolean
 

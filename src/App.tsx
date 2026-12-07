@@ -22,7 +22,7 @@ import { useSession } from './session'
 export default function App() {
   const initial = useApi(() => api.getSession(), [])
   return (
-    <Async state={initial} label="Starting MathDx…">
+    <Async state={initial} label="Starting Evergrow…">
       {(session) => (
         <SessionProvider initial={session}>
           <Routes />

@@ -105,7 +105,7 @@ function CoursesView({ courses }: { courses: Course[] }) {
       </Card>
 
       <p className="mt-4 text-sm text-slate-500">
-        Draft courses are not used to diagnose student work. Only an approved Course Map is used when MathDx checks a submission.
+        Draft courses are not used to diagnose student work. Only an approved Course Map is used when Evergrow checks a submission.
       </p>
     </>
   )

@@ -16,7 +16,7 @@ describe('App', () => {
   it('sends a signed-out visitor to sign in', async () => {
     window.location.hash = '#/instructor/courses'
     render(<App />)
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in to MathDx' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in to Evergrow' })).toBeInTheDocument()
     await waitFor(() => expect(window.location.hash).toBe('#/sign-in'))
   })
 
@@ -27,7 +27,7 @@ describe('App', () => {
     expect(screen.getByText('Current Assignments')).toBeInTheDocument()
 
     fireEvent.click(screen.getAllByRole('button', { name: /Sign out/i })[0])
-    expect(await screen.findByRole('heading', { name: 'Sign in to MathDx' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Sign in to Evergrow' })).toBeInTheDocument()
   })
 
   it('keeps a student out of instructor pages', async () => {

@@ -73,7 +73,7 @@ function DashboardView({ home, section }: { home: StudentHome; section?: 'progre
 
       <div className="mt-6 grid gap-6 xl:grid-cols-5">
         <Card className="xl:col-span-3">
-          <CardHeader icon={<BookOpenCheck className="size-[18px]" />} title="Current Assignments" subtitle="Photograph your handwritten steps. MathDx checks every line." />
+          <CardHeader icon={<BookOpenCheck className="size-[18px]" />} title="Current Assignments" subtitle="Photograph your handwritten steps. Evergrow checks every line." />
           <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
             {assignments.map((a, i) => {
               const badge = statusBadge[a.status]
@@ -125,11 +125,11 @@ function DashboardView({ home, section }: { home: StudentHome; section?: 'progre
               return (
                 <li key={clo.id}>
                   <button type="button" aria-expanded={ks.length ? isOpen : undefined} onClick={() => ks.length && setOpen((o) => (o.includes(clo.id) ? o.filter((x) => x !== clo.id) : [...o, clo.id]))} className="flex w-full cursor-pointer items-start gap-3 px-6 py-3.5 text-left hover:bg-slate-50/70">
-                    {attained ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" aria-hidden /> : <CircleDashed className="mt-0.5 size-5 shrink-0 text-slate-300" aria-hidden />}
+                    {attained ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-teal-600" aria-hidden /> : <CircleDashed className="mt-0.5 size-5 shrink-0 text-slate-300" aria-hidden />}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-semibold text-slate-900">{clo.code}</p>
-                        <span className={cn('text-xs font-medium', attained ? 'text-emerald-700' : ks.length ? 'text-slate-500' : 'text-slate-400')}>
+                        <span className={cn('text-xs font-medium', attained ? 'text-teal-700' : ks.length ? 'text-slate-500' : 'text-slate-400')}>
                           {ks.length ? (attained ? 'Mastered' : `${mastered}/${ks.length} Skills`) : 'Not started yet'}
                         </span>
                       </div>
@@ -199,7 +199,7 @@ function Stat({ icon, label, value, meta, metaTone }: { icon: React.ReactNode; l
         {label}
       </div>
       <p className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
-      <p className={cn('mt-1 text-xs', metaTone === 'success' ? 'font-medium text-emerald-700' : metaTone === 'warning' ? 'font-medium text-amber-700' : 'text-slate-500')}>{meta}</p>
+      <p className={cn('mt-1 text-xs', metaTone === 'success' ? 'font-medium text-teal-700' : metaTone === 'warning' ? 'font-medium text-amber-700' : 'text-slate-500')}>{meta}</p>
     </Card>
   )
 }

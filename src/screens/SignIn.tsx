@@ -26,7 +26,7 @@ export function SignIn() {
       </div>
       <div className="w-full max-w-md">
         <Logo />
-        <h1 className="mt-8 text-[28px] font-semibold tracking-tight text-slate-900">Sign in to MathDx</h1>
+        <h1 className="mt-8 text-[28px] font-semibold tracking-tight text-slate-900">Sign in to Evergrow</h1>
         <p className="mt-1 text-slate-500">Step-by-step feedback on your math work, and a clear picture of where your class needs help.</p>
 
         <Card className="mt-8 p-6">
@@ -48,7 +48,7 @@ export function SignIn() {
 
         <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-slate-500">
           <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-600" aria-hidden />
-          MathDx never asks for your password. Your name, email and student ID are removed before any AI sees your work.
+          Evergrow never asks for your password. Your name, email and student ID are removed before any AI sees your work.
         </p>
       </div>
     </main>

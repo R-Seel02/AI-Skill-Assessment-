@@ -1,12 +1,12 @@
 /**
- * In-memory implementation of the MathDx API, used until the FastAPI back end is ready.
+ * In-memory implementation of the Evergrow API, used until the FastAPI back end is ready.
  *
  * It keeps its state in module variables, simulates network latency, and runs the
  * submission pipeline and course scan on a clock so screens can poll them exactly as
  * they will poll the real endpoints.
  */
 import { cloAttained, defaultSettings, levelOf, skillsOf } from '../../lib/mastery'
-import type { MathDxApi } from '../client'
+import type { EvergrowApi } from '../client'
 import type {
   AppNotification,
   ClassProgress,
@@ -75,7 +75,7 @@ type ReportState = { hintsShown: number; helpful: boolean | null; disputed: bool
 
 type SetupState = { documents: CourseDocument[]; scanStartedAt: number | null; approvedMap: { clos: Clo[]; skills: Skill[] } | null }
 
-const SESSION_KEY = 'mathdx.mock.role'
+const SESSION_KEY = 'evergrow.mock.role'
 
 function freshState() {
   return {
@@ -375,7 +375,7 @@ function requireRole(role: Role) {
   if (storedRole() !== role) throw new Error(`Sign in as ${role} first`)
 }
 
-export const mockApi: MathDxApi = {
+export const mockApi: EvergrowApi = {
   isMock: true,
 
   async getSession() {

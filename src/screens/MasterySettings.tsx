@@ -31,7 +31,7 @@ function SettingsForm({ courseId, course, initial: settings, onSaved }: { course
 
   return (
     <>
-      <PageHeader eyebrow={course ? `${course.code} · ${course.section}` : undefined} title="Mastery settings" subtitle="How MathDx decides when a Skill is mastered and when a CLO is attained. Changes update the dashboard and reports." />
+      <PageHeader eyebrow={course ? `${course.code} · ${course.section}` : undefined} title="Mastery settings" subtitle="How Evergrow decides when a Skill is mastered and when a CLO is attained. Changes update the dashboard and reports." />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card className="p-6">
@@ -92,7 +92,7 @@ function SettingsForm({ courseId, course, initial: settings, onSaved }: { course
           </span>
         )}
         {saved && !dirty && (
-          <span role="status" className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+          <span role="status" className="flex items-center gap-1.5 text-sm font-medium text-teal-700">
             <Check className="size-4" /> Saved. Dashboard and reports updated.
           </span>
         )}

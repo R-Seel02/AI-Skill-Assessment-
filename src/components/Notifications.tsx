@@ -11,7 +11,7 @@ const kindIcon: Record<NotificationKind, { icon: typeof Bell; tone: string }> = 
   review: { icon: Hourglass, tone: 'bg-violet-50 text-violet-600' },
   dispute: { icon: MessageSquareWarning, tone: 'bg-rose-50 text-rose-600' },
   setup: { icon: Map, tone: 'bg-brand-50 text-brand-600' },
-  report: { icon: FileBarChart, tone: 'bg-emerald-50 text-emerald-600' },
+  report: { icon: FileBarChart, tone: 'bg-teal-50 text-teal-600' },
   info: { icon: AlertTriangle, tone: 'bg-amber-50 text-amber-600' },
 }
 
