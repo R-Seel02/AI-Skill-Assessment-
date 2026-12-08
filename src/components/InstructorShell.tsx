@@ -1,4 +1,4 @@
-import { ChevronDown, Search } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { navigate, type CourseRouteName } from '../router'
@@ -74,11 +74,6 @@ export function InstructorShell({ active, courseId, showCourses = true, children
             })}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <label className="relative hidden 2xl:block">
-              <span className="sr-only">Search</span>
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
-              <input placeholder="Search Skills, CLOs, submissions…" className="h-9 w-64 rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-9 text-sm placeholder:text-slate-400 focus:border-brand-300 focus:bg-white focus:outline-none" />
-            </label>
             <ThemeToggle />
             <Notifications />
             <div className="flex items-center gap-2.5 pl-2">
@@ -124,9 +119,10 @@ export function InstructorShell({ active, courseId, showCourses = true, children
                   )
                 })}
               </div>
-              <button type="button" className="ml-auto flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-slate-600 hover:bg-white">
-                {approved[0]?.term ?? 'Term'} <ChevronDown className="size-3.5" />
-              </button>
+              {/* One term of demo data, so this is a label rather than a picker. */}
+              <span className="ml-auto flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium text-slate-600">
+                <CalendarDays className="size-3.5 text-slate-400" /> {approved[0]?.term ?? 'Term'}
+              </span>
             </div>
           </div>
         )}

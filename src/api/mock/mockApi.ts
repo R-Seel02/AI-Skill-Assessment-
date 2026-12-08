@@ -375,6 +375,11 @@ function requireRole(role: Role) {
   if (storedRole() !== role) throw new Error(`Sign in as ${role} first`)
 }
 
+/** The section's students: the first `students` roster entries, so every count matches My Courses. */
+function rosterFor(courseId: string) {
+  return fx.roster.slice(0, course(courseId).students)
+}
+
 export const mockApi: EvergrowApi = {
   isMock: true,
 
@@ -422,7 +427,7 @@ export const mockApi: EvergrowApi = {
   async getStudentHome() {
     requireRole('student')
     const home: StudentHome = {
-      today: 'Tuesday, November 4',
+      today: 'Wednesday, November 4',
       greeting: `Good afternoon, ${fx.student.first}`,
       summary: 'You have 2 assignments due this week. One step at a time.',
       courseMap: courseMapFor(fx.student.courseId),
@@ -572,7 +577,7 @@ export const mockApi: EvergrowApi = {
     const c = course(courseId)
     const map = courseMapFor(courseId)
     const s = settingsFor(courseId)
-    const students = fx.roster.map((r) => scoresFor(r, map))
+    const students = rosterFor(courseId).map((r) => scoresFor(r, map))
     const courseIndex = state.courses.findIndex((x) => x.id === courseId)
     const skillMap = buildSkillHeatmap(map, courseIndex, columns)
     const outcomes = map.clos.map((clo) => {
@@ -610,7 +615,7 @@ export const mockApi: EvergrowApi = {
       course: course(courseId),
       courseMap: map,
       settings: settingsFor(courseId),
-      students: fx.roster.map((r) => ({ token: r.token, skillScores: scoresFor(r, map) })),
+      students: rosterFor(courseId).map((r) => ({ token: r.token, skillScores: scoresFor(r, map) })),
       revealsLogged: state.revealLog[courseId]?.length ?? 0,
     }
     return delay(data)
@@ -648,7 +653,7 @@ export const mockApi: EvergrowApi = {
     requireRole('instructor')
     const map = courseMapFor(courseId)
     const s = settingsFor(courseId)
-    const students = fx.roster.map((r) => scoresFor(r, map))
+    const students = rosterFor(courseId).map((r) => scoresFor(r, map))
     const data: CloReport = {
       course: course(courseId),
       settings: s,
