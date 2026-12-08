@@ -167,8 +167,9 @@
 .dark .bg-slate-900 { background-color: #1e293b; }
 .dark .bg-slate-900\/40 { background-color: rgb(2 6 23 / 0.6); }
 
-/* Highlighted LaTeX terms keep dark ink on their light highlight */
-.dark .katex .colorbox { color: #0f172a; }
+/* Highlighted LaTeX terms keep dark ink on their light highlight. KaTeX draws \colorbox as an
+   empty background span next to the text, so target the vlist that holds both. */
+.dark .katex .vlist:has(> span > .colorbox) { color: #0f172a; }
 
 /* Elements that always use the light palette (e.g. the prototype switcher) */
 .dark .theme-fixed {

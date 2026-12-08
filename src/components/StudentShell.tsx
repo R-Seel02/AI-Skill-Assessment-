@@ -1,5 +1,5 @@
-import { ClipboardList, HelpCircle, LayoutDashboard, Search, Target } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ChevronDown, ClipboardList, HelpCircle, LayoutDashboard, Target } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { navigate, type Route } from '../router'
 import { useStudent } from '../session'
@@ -59,9 +59,7 @@ export function StudentShell({ active, breadcrumb, children }: { active: NavId; 
           </ul>
         </nav>
         <div className="space-y-3 border-t border-slate-100 p-4">
-          <button type="button" className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800">
-            <HelpCircle className="size-[18px] text-slate-400" /> Help & tips
-          </button>
+          <HelpTips />
           <div className="flex items-center gap-3 rounded-xl px-2 py-1.5">
             <Avatar initials={student.initials} />
             <div className="min-w-0 flex-1">
@@ -77,11 +75,6 @@ export function StudentShell({ active, breadcrumb, children }: { active: NavId; 
         <Logo className="lg:hidden" />
         <div className="hidden min-w-0 flex-1 items-center gap-2 text-sm text-slate-500 lg:flex">{breadcrumb}</div>
         <div className="ml-auto flex items-center gap-2">
-          <label className="relative hidden md:block">
-            <span className="sr-only">Search</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
-            <input placeholder="Search problems, lectures…" className="h-9 w-64 rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-9 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-300 focus:bg-white focus:outline-none" />
-          </label>
           <ThemeToggle />
           <Notifications />
           <Avatar initials={student.initials} className="size-8 text-xs lg:hidden" />
@@ -118,5 +111,41 @@ export function Crumb({ items }: { items: string[] }) {
         </span>
       ))}
     </>
+  )
+}
+
+const TIPS = [
+  'Photograph one problem per page, in good light, with every step showing.',
+  'Write one step per line so each step can be checked on its own.',
+  'Stuck on feedback? Ask for another hint before revising your work.',
+  'If a diagnosis looks wrong, use "Dispute" on the report and your instructor will check it.',
+]
+
+/** Short how-to tips, opened from the sidebar. */
+function HelpTips() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="help-tips"
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+      >
+        <HelpCircle className="size-[18px] text-slate-400" /> Help & tips
+        <ChevronDown className={cn('ml-auto size-4 text-slate-400 transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && (
+        <ul id="help-tips" className="mt-1 space-y-2 rounded-xl bg-slate-50 px-3 py-3 text-xs leading-relaxed text-slate-600">
+          {TIPS.map((t) => (
+            <li key={t} className="flex gap-2">
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-500" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

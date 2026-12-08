@@ -1,4 +1,4 @@
-import { AlertOctagon, ArrowRight, Check, CheckCircle2, Hourglass, Loader2, Pencil, ScanText, ShieldCheck, Sparkles, Upload, ZoomIn } from 'lucide-react'
+import { AlertOctagon, ArrowRight, Check, CheckCircle2, Hourglass, Loader2, Pencil, ScanText, ShieldCheck, Sparkles, Upload, ZoomIn, ZoomOut } from 'lucide-react'
 import { useState } from 'react'
 import { api, type SubmissionStatus } from '../api'
 import { HandwrittenWork } from '../components/HandwrittenWork'
@@ -44,6 +44,7 @@ function AnalyzingView({ status, onChange }: { status: SubmissionStatus; onChang
   /** The student's edits to the transcription, once they start editing. */
   const [ocr, setOcr] = useState<string[] | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [zoomed, setZoomed] = useState(false)
 
   const pending = state === 'held-for-review'
   const halted = state === 'halted'
@@ -86,12 +87,12 @@ function AnalyzingView({ status, onChange }: { status: SubmissionStatus; onChang
               <span className="font-medium text-slate-800">{status.fileName}</span>
               <span className="text-slate-400">· {status.fileSize}</span>
             </div>
-            <button type="button" aria-label="Zoom" className="grid size-8 cursor-pointer place-items-center rounded-lg text-slate-500 hover:bg-slate-100">
-              <ZoomIn className="size-4" />
+            <button type="button" aria-label={zoomed ? 'Zoom out' : 'Zoom in'} aria-pressed={zoomed} onClick={() => setZoomed((z) => !z)} className="grid size-8 cursor-pointer place-items-center rounded-lg text-slate-500 hover:bg-slate-100">
+              {zoomed ? <ZoomOut className="size-4" /> : <ZoomIn className="size-4" />}
             </button>
           </div>
-          <div className="p-4">
-            <HandwrittenWork prompt={status.page.prompt} lines={status.page.lines} scanning={stage === 1 && state === 'processing'} label={status.page.label} author={shortName(student.name)} />
+          <div className={cn('p-4', zoomed && 'max-h-[70vh] overflow-auto')} data-testid="photo-viewer">
+            <HandwrittenWork className={zoomed ? '[zoom:1.6]' : undefined} prompt={status.page.prompt} lines={status.page.lines} scanning={stage === 1 && state === 'processing'} label={status.page.label} author={shortName(student.name)} />
           </div>
         </Card>
 

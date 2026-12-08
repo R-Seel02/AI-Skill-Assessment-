@@ -2,7 +2,7 @@
  * Synthetic demo data for the mock API. Every person, token and score here is made up;
  * no real student data belongs in this file (see AGENTS.md).
  *
- * Ported from the MathDx UI Prototype v3 (Figma Make, Nov 11, 2026).
+ * Ported from the UI Prototype v3 (Figma Make, Nov 11, 2026).
  */
 import type {
   AppNotification,
@@ -86,8 +86,10 @@ export const courses: Course[] = [
 
 /* ---------------- Students (anonymous tokens) ---------------- */
 
-/** Made-up names, only ever returned by the reveal endpoint. */
-const names = ['Ava Chen', 'Ben Okoye', 'Chloe Patel', 'Daniel Kim', 'Elena Nguyen', 'Felix Garcia', 'Grace Ali', 'Henry Brooks', 'Isla Moreau', 'Jonah Silva', 'Kai Haddad', 'Lena Rossi', 'Maya Rodriguez', 'Noah Ivanov', 'Olivia Mensah', 'Priya Tanaka']
+/** Made-up names, only ever returned by the reveal endpoint. Enough for the largest section
+ *  (31 students); each course uses the first `students` entries, so counts match My Courses. */
+const names = ['Ava Chen', 'Ben Okoye', 'Chloe Patel', 'Daniel Kim', 'Elena Nguyen', 'Felix Garcia', 'Grace Ali', 'Henry Brooks', 'Isla Moreau', 'Jonah Silva', 'Kai Haddad', 'Lena Rossi', 'Maya Rodriguez', 'Noah Ivanov', 'Olivia Mensah', 'Priya Tanaka',
+  'Quinn Adeyemi', 'Rosa Lindqvist', 'Samir Bashir', 'Tessa Wright', 'Umar Farouk', 'Vera Kowalski', 'Wes Delgado', 'Xena Park', 'Yusuf Demir', 'Zoe Laurent', 'Arjun Mehta', 'Bianca Ferreira', 'Caleb Osei', 'Dana Whitfield', 'Emil Novak']
 const tokenChars = '0123456789ABCDEF'
 
 export function seeded(seed: number) {
@@ -136,8 +138,8 @@ export const cloChangeSinceMidterm: Record<string, number> = { c1: 6, c2: -2, c3
 
 export const assignments: Assignment[] = [
   { id: 'ps4', title: 'Problem Set 4 · Multi-step Equations', unit: 'CLO 1 · Linear equations', due: 'Due tomorrow, 11:59 PM', dueSoon: true, done: 3, total: 5, status: 'in-progress', nextProblemId: 'p4' },
-  { id: 'ps3r', title: 'Problem Set 3 · Distribution Revision', unit: 'CLO 2 · Expressions', due: 'Due Fri, Nov 7', done: 1, total: 3, status: 'needs-revision', nextProblemId: 'p2' },
-  { id: 'q2', title: 'Quiz 2 Prep · Factoring', unit: 'CLO 3 · Factoring', due: 'Submitted 2 hr ago', done: 6, total: 6, status: 'pending-review' },
+  { id: 'ps3r', title: 'Problem Set 3 · Distribution Revision', unit: 'CLO 2 · Expressions', due: 'Due Fri, Nov 6', done: 1, total: 3, status: 'needs-revision', nextProblemId: 'p2' },
+  { id: 'q2', title: 'Quiz 2 Prep · Factoring', unit: 'CLO 3 · Factoring', due: 'Submitted 41 min ago', done: 6, total: 6, status: 'pending-review' },
 ]
 
 /** Maya's own Skill scores (% of recent steps correct). */
@@ -183,10 +185,12 @@ export const reportMaterials: StudyMaterial[] = [
 
 /* ---------------- Review queue ---------------- */
 
+const tokenOf = (name: string) => roster.find((r) => r.name === name)!.token
+
 export const reviewQueue: ReviewItem[] = [
   {
     id: 'r1',
-    token: 'STU-B2C8',
+    token: tokenOf('Maya Rodriguez'), // the demo student's own Quiz 2 Prep, shown to her as waiting for review
     submitted: '41 min ago',
     assignment: 'Quiz 2 Prep · Problem 5',
     handwriting: ['x² − 5x + 6 = 0', '(x − 2)(x + 3) = 0', 'x = 2,  x = −3'],
@@ -203,7 +207,7 @@ export const reviewQueue: ReviewItem[] = [
   },
   {
     id: 'r2',
-    token: 'STU-A447',
+    token: tokenOf('Kai Haddad'), // also a check-in for repeated distribution breakdowns
     submitted: '18 min ago',
     assignment: 'Problem Set 4 · Problem 2',
     handwriting: ['5 − 2(x + 3) = 11', '5 − 2x + 6 = 11', '11 − 2x = 11', '−2x = 0', 'x = 0'],
@@ -220,7 +224,7 @@ export const reviewQueue: ReviewItem[] = [
   },
   {
     id: 'r3',
-    token: 'STU-C901',
+    token: tokenOf('Henry Brooks'),
     submitted: '1 hr ago',
     assignment: 'Problem Set 5 · Problem 2',
     handwriting: ['−3x + 2 > 11', '−3x > 9', 'x > −3'],
@@ -274,12 +278,12 @@ export function guessCategory(name: string): DocumentCategory {
 export const studentNotifications: AppNotification[] = [
   { id: 'n-s1', kind: 'feedback', title: 'Your feedback is ready', body: 'Problem Set 4 · Problem 4: 3 of 5 steps valid. See where your work first went off track.', when: '12 min ago', read: false, target: { name: 'report', reportId: 'rep-p4' } },
   { id: 'n-s2', kind: 'due', title: 'Problem Set 4 is due tomorrow', body: '1 problem left. Due tomorrow at 11:59 PM.', when: '2 hr ago', read: false, target: { name: 'upload', assignmentId: 'ps4', problemId: 'p4' } },
-  { id: 'n-s3', kind: 'review', title: 'Quiz 2 Prep is with your instructor', body: 'Evergrow was not sure about one step, so your instructor will check it before it counts toward your progress.', when: 'Yesterday', read: true, target: { name: 'student-dashboard' } },
+  { id: 'n-s3', kind: 'review', title: 'Quiz 2 Prep is with your instructor', body: 'Evergrow was not sure about one step, so your instructor will check it before it counts toward your progress.', when: '40 min ago', read: true, target: { name: 'student-dashboard' } },
 ]
 
 export const instructorNotifications: AppNotification[] = [
   { id: 'n-i1', kind: 'review', title: '3 diagnoses waiting for your review', body: 'MATH 1101 · Sec 02. The oldest has waited 1 hr. They do not count toward mastery until you review them.', when: '41 min ago', read: false, target: { name: 'review', courseId: 'm2' } },
   { id: 'n-i2', kind: 'setup', title: 'Finish the Course Map for Sec 03', body: 'MATH 1101 · Sec 03 is still a draft. Students cannot submit work until you approve it.', when: '3 hr ago', read: false, target: { name: 'course-setup', courseId: 'm4' } },
-  { id: 'n-i3', kind: 'info', title: 'Partial distribution errors are up', body: 'MATH 1101 · Sec 02: 9 students missed a term when distributing this week, up 4 from last week.', when: 'Yesterday', read: true, target: { name: 'instructor-dashboard', courseId: 'm2' } },
+  { id: 'n-i3', kind: 'info', title: 'Partial distribution errors are up', body: 'MATH 1101 · Sec 02: 11 students missed a term when distributing this week, up 4 from last week.', when: 'Yesterday', read: true, target: { name: 'instructor-dashboard', courseId: 'm2' } },
   { id: 'n-i4', kind: 'report', title: 'Midterm CLO report is ready', body: 'MATH 1101 · Sec 02. Download the CLO attainment summary for program assessment.', when: 'Mon', read: true, target: { name: 'reports', courseId: 'm2' } },
 ]

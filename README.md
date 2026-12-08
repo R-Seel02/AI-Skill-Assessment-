@@ -57,7 +57,7 @@ npm run preview    # serve the production build locally
 
 ## Frontend
 
-The frontend is **Evergrow** (formerly MathDx): all 11 screens from the mockup, for students and instructors. It runs entirely on synthetic demo data until the back end is ready.
+The frontend is **Evergrow**: all 11 screens from the mockup, for students and instructors. It runs entirely on synthetic demo data until the back end is ready.
 
 ### Try it
 
